@@ -57,6 +57,7 @@ prepare_setup_sandbox() {
     "$dotfiles/atuin" \
     "$dotfiles/herdr" \
     "$dotfiles/hunk" \
+    "$dotfiles/rex" \
     "$dotfiles/zed" \
     "$dotfiles/mise" \
     "$dotfiles/codex" \
@@ -87,6 +88,7 @@ prepare_setup_sandbox() {
     "$dotfiles/atuin/config.toml" \
     "$dotfiles/herdr/config.toml" \
     "$dotfiles/hunk/config.toml" \
+    "$dotfiles/rex/init.lua" \
     "$dotfiles/zed/settings.json" \
     "$dotfiles/zed/keymap.json" \
     "$dotfiles/.gnupg/gpg.conf" \
@@ -182,6 +184,7 @@ test_setup_runs_twice() {
   assert_symlink "$home/.config/nvim" "$home/.dotfiles/nvim"
   assert_symlink "$home/.config/herdr/config.toml" "$home/.dotfiles/herdr/config.toml"
   assert_symlink "$home/.config/hunk/config.toml" "$home/.dotfiles/hunk/config.toml"
+  assert_symlink "$home/.config/rex/init.lua" "$home/.dotfiles/rex/init.lua"
   assert_symlink "$home/.config/atuin/themes/catppuccin-terminal.toml" "$home/.dotfiles/themes/atuin.toml"
   assert_symlink "$home/.gdu.yaml" "$home/.dotfiles/themes/gdu.yaml"
   assert_symlink "$home/.claude/themes/catppuccin-mocha.json" "$home/.dotfiles/themes/claude/catppuccin-mocha.json"
