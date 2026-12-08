@@ -61,8 +61,12 @@ local function popup(name, title, key, command)
         bounds = { 0.025, 0.025, 0.95, 0.95 },
         layout = rex.layout.block {
           flavor  = "com.superlogical.terminal.shell",
-          -- mise PATH는 .zshrc에서 잡히므로 대화형 zsh로 실행합니다.
-          options = { command = command and { "zsh", "-ic", command }, shell = command and "none", cwd = current_dir() },
+          -- .zshrc(fastfetch, 플러그인)가 화면에 보이지 않도록 비대화형으로 실행하고, PATH는 mise x로 잡습니다.
+          options = {
+            command = command and { "zsh", "-lc", 'export LANG=en_US.UTF-8 EDITOR=nvim; exec "$HOME/.local/bin/mise" x -- ' .. command },
+            shell = command and "none",
+            cwd = current_dir(),
+          },
         },
         focus  = true,
       }
@@ -72,7 +76,7 @@ local function popup(name, title, key, command)
   rex.bind(key, name)
 end
 
-popup("popup_lazygit", "Lazygit Popup", "cmd+ctrl+g", "exec lazygit")
+popup("popup_lazygit", "Lazygit Popup", "cmd+ctrl+g", "lazygit")
 popup("popup_files", "File Picker Popup", "cmd+ctrl+e",
-  [[exec nvim -c "lua require('snacks').picker.files { hidden = vim.fn.isdirectory('.git') == 1 }"]])
+  [[nvim -c "lua require('snacks').picker.files { hidden = vim.fn.isdirectory('.git') == 1 }"]])
 popup("popup_shell", "Shell Popup", "cmd+ctrl+t", nil)
