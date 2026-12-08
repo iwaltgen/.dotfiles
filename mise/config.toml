@@ -2,17 +2,13 @@
 # Runtimes and SDKs
 bun = "latest"
 node = "lts"
-pnpm = { version = "latest", os = ["linux", "macos/arm64"] }
-"npm:pnpm" = { version = "latest", os = ["macos/x64"] }
 python = "latest"
-uv = "latest"
 deno = "latest"
 erlang = "29"
 elixir = { version = "1.20", depends = ["erlang"] }
 java = "temurin-25"
 go = "latest"
 rust = "latest"
-postgres = { version = "14", os = ["macos"] }
 
 # General-purpose CLI tools
 sd = "latest"
@@ -32,7 +28,6 @@ gping = "latest"
 jq = "latest"
 fx = "latest"
 zoxide = "latest"
-ctop = "latest"
 bottom = "latest"
 lazygit = "latest"
 lazydocker = "latest"
@@ -46,7 +41,6 @@ starship = "latest"
 fastfetch = "latest"
 curlie = "latest"
 xh = "latest"
-mc = "latest"
 tmux = "latest"
 
 # Development and deployment CLI tools
@@ -60,12 +54,9 @@ gradle = "latest"
 helm = "latest"
 maven = "latest"
 mkcert = "latest"
-terraform = "latest"
 cloudflared = "latest"
 
 # Agent CLI tools
-"npm:agent-browser" = "latest"
 claude = { version = "latest" }
 codex = { version = "latest" }
-hunk = "latest"
 herdr = "latest"

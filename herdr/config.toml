@@ -7,16 +7,6 @@ prefix = "ctrl+b"
 focus_agent = "cmd+ctrl+1..9"
 
 [[keys.command]]
-key = "cmd+ctrl+r"
-type = "shell"
-command = "$HOME/.dotfiles/bin/herdr-hunk-toggle.sh"
-
-[[keys.command]]
-key = "cmd+ctrl+a"
-type = "shell"
-command = "$HOME/.dotfiles/bin/herdr-hunk-prompt.sh"
-
-[[keys.command]]
 key = "cmd+ctrl+g"
 type = "popup"
 command = "lazygit"

@@ -1,6 +1,6 @@
 # Docs: https://zsh.sourceforge.io/Doc/Release/
 
-# Fast path: Herdr tool panes (e.g. cmd+ctrl+r hunk) inject HERDR_EXEC and exec
+# Fast path: Herdr tool panes inject HERDR_EXEC and exec
 # their command directly, skipping the whole interactive init below (~325ms).
 if [[ -n "${HERDR_EXEC:-}" ]]; then
   export PATH="/opt/homebrew/bin:/usr/bin:/bin:$PATH"
