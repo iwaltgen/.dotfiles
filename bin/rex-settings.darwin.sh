@@ -7,6 +7,7 @@
 [[ "$(uname -s)" == Darwin ]] || exit 0
 
 readonly rex_bin="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+readonly ghostty_themes="/Applications/Ghostty.app/Contents/Resources/ghostty/themes"
 
 fail() {
   print -u2 -- "$1"
@@ -15,6 +16,15 @@ fail() {
 
 rex_do() {
   "$rex_bin" do "$@" > /dev/null
+}
+
+# 이미 등록된 테마는 이름으로 선택하고, 없을 때만 Ghostty 테마 파일을 가져옵니다.
+set_theme() {
+  local appearance="$1" name="$2"
+  rex_do "client.setting.themes.$appearance.palette" value="$name" 2> /dev/null && return
+  [[ -f "$ghostty_themes/$name" ]] || fail "Ghostty 테마 파일이 없습니다: $ghostty_themes/$name"
+  rex_do client.theme.import path="$ghostty_themes/$name" || fail "테마를 가져오지 못했습니다: $name"
+  rex_do "client.setting.themes.$appearance.palette" value="$name" || fail "테마를 선택하지 못했습니다: $name"
 }
 
 [[ -x "$rex_bin" ]] || fail "Rex가 설치되어 있지 않습니다: $rex_bin"
@@ -47,6 +57,12 @@ rex_do client.setting.terminal.selection.copy_on_select value=true || fail "copy
 #   left_sends_alt       왼쪽 Option 키만 Alt로 동작합니다.
 #   right_sends_alt      오른쪽 Option 키만 Alt로 동작합니다.
 rex_do client.setting.terminal.keyboard.option value=sends_alt || fail "Option 키를 설정하지 못했습니다."
+
+# 테마(Light/Dark Theme): 화면 모드별 터미널 테마입니다. Ghostty와 같은 테마를 씁니다.
+#   **Catppuccin Latte**  라이트 모드
+#   **Catppuccin Mocha**  다크 모드
+set_theme light "Catppuccin Latte"
+set_theme dark "Catppuccin Mocha"
 
 # 테마 색 입히기(Tint with Theme): 선택한 테마의 색을 인터페이스 표면에도 적용합니다.
 #   **true**  적용합니다.
