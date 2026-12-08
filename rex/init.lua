@@ -50,13 +50,13 @@ local function current_dir()
 end
 
 local function popup(name, title, key, command)
-  rex.action{
+  rex.action {
     name  = name,
     title = title,
     run   = function()
-      local _, err = rex.session.new_layer{
+      local _, err = rex.session.new_layer {
         bounds = { 0.025, 0.025, 0.95, 0.95 },
-        layout = rex.layout.block{
+        layout = rex.layout.block {
           flavor  = "com.superlogical.terminal.shell",
           -- mise PATH는 .zshrc에서 잡히므로 대화형 zsh로 실행합니다.
           options = { command = command and { "zsh", "-ic", command }, shell = command and "none", cwd = current_dir() },
