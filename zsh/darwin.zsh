@@ -14,3 +14,7 @@ alias tailscale=/Applications/Tailscale.app/Contents/MacOS/Tailscale
 if [ -e '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh' ]; then
   source '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh'
 fi
+
+# Rex는 Home/End를 일반 모드에서 CSI(^[[H, ^[[F)로 보냅니다. Ghostty는 SS3(^[OH, ^[OF)로 보냅니다.
+bindkey "^[[H" beginning-of-line
+bindkey "^[[F" end-of-line
