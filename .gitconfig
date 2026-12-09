@@ -6,7 +6,6 @@
 	signingkey = BD43BAEEFF6F625A
 
 [core]
-	excludesfile = ~/.gitignore_global
 	pager = ~/.dotfiles/bin/delta-themed.sh
 
 [column]

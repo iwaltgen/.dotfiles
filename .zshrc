@@ -50,11 +50,6 @@ zinit wait lucid light-mode for \
   blockf atpull"zinit creinstall -q ." \
     zsh-users/zsh-completions
 
-# @github/git-sizer, Compute various size metrics for a Git repository, flagging those that might cause problems.
-zi for from"gh-r" \
-    sbin"git-sizer" \
-  @github/git-sizer
-
 setopt promptsubst
 
 zinit wait lucid for \

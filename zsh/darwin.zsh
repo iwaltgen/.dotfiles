@@ -1,10 +1,6 @@
 # Docs: https://zsh.sourceforge.io/Doc/Release/
 
-# gpg-agent (https://gnupg.org/documentation/manuals/gnupg-2.0/Invoking-GPG_002dAGENT.html)
-# gpgconf --kill gpg-agent
-# gpg-connect-agent updatestartuptty /bye
-gpg-agent --daemon --enable-ssh-support > /dev/null 2>&1
-export GPG_AGENT_INFO=$HOME/.gnupg/S.gpg-agent:0:1
+# gpg-agent는 GnuPG 2.1부터 필요할 때 자동으로 시작합니다. pinentry가 현재 터미널을 쓰도록 TTY만 알립니다.
 export GPG_TTY=$(tty)
 
 # Tailscale
