@@ -51,6 +51,10 @@ setup은 `themes/`의 앱 설정과 Claude 테마를 연결하며 기존 일반 
 
 검증: `zsh tests/setup_idempotency_test.zsh`, `zsh tests/bottom_theme_test.zsh`, `zsh tests/delta_theme_test.zsh`, `zsh tests/eza_theme_test.zsh`, `zsh tests/tmux_theme_test.zsh`.
 
+### Atuin 동기화 서버
+
+Atuin 셸 기록은 tailnet 안의 전용 서버로 동기화할 수 있습니다. 서버 Mac에서 `bin/atuin-server.darwin.sh`를 실행하고, 각 머신은 저장소 밖 파일에 서버 주소를 둡니다. 절차는 [`atuin/README.md`](atuin/README.md)를 참고하세요.
+
 ### GPG
 
 선택 사항인 GPG 키 가져오기를 사용하려면 [Keybase](https://keybase.io/docs/the_app/install_macos)와 GnuPG가 필요합니다.
