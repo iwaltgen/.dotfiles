@@ -12,15 +12,12 @@ rust = "latest"
 
 # General-purpose CLI tools
 sd = "latest"
-fd = { version = "latest", os = ["linux", "macos/arm64"] }
-"cargo:fd-find" = { version = "latest", os = ["macos/x64"] }
-"conda:eza" = { version = "latest", os = ["linux", "macos/arm64"] }
-"cargo:eza" = { version = "latest", os = ["macos/x64"] }
+fd = "latest"
+"conda:eza" = "latest"
 bat = "latest"
 hyperfine = "latest"
 ripgrep = "latest"
-delta = { version = "latest", os = ["linux", "macos/arm64"] }
-"cargo:git-delta" = { version = "latest", os = ["macos/x64"] }
+delta = "latest"
 gdu = "latest"
 duf = "latest"
 dust = "latest"
@@ -32,8 +29,7 @@ bottom = "latest"
 lazygit = "latest"
 lazydocker = "latest"
 direnv = "latest"
-atuin = { version = "latest", os = ["linux", "macos/arm64"] }
-"cargo:atuin" = { version = "latest", os = ["macos/x64"] }
+atuin = "latest"
 gh = "latest"
 neovim = "latest"
 fzf = "latest"

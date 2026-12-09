@@ -450,6 +450,20 @@ fc-list() {
   command cat "$FONTS_LIST"
 }
 
+lsb_release() {
+  print -r -- "$LSB_ID"
+}
+
+shasum() {
+  print -r -- "shasum $*" >> "$CALLS_LOG"
+  return "$CHECKSUM_STATUS"
+}
+
+sha256sum() {
+  print -r -- "sha256sum $*" >> "$CALLS_LOG"
+  return "$CHECKSUM_STATUS"
+}
+
 fc-cache() {
   print -r -- "fc-cache $*" >> "$CALLS_LOG"
 }' > "$zdotdir/.zshenv"
@@ -463,6 +477,8 @@ run_prelude() {
     USER=tester \
     CALLS_LOG="$test_sandbox/calls.log" \
     FONTS_LIST="$test_sandbox/fonts.list" \
+    LSB_ID="${LSB_ID:-Ubuntu}" \
+    CHECKSUM_STATUS="${CHECKSUM_STATUS:-0}" \
     ZDOTDIR="$test_sandbox/zdot" \
     PATH="$test_sandbox/bin:/usr/bin:/bin" \
     /bin/zsh "$home/.dotfiles/bin/prelude.$platform.sh"
@@ -482,7 +498,19 @@ test_darwin_prelude_runs_twice() {
   assert_call_count '^brew install zsh ' 0
   assert_call_count '^wget .*Jetendard.zip' 1
   assert_call_count '^wget .*YeomilMono.zip' 1
+  assert_call_count '^shasum -a 256 --check --status$' 2
   assert_call_count '^defaults write ' 6
+}
+
+test_darwin_prelude_rejects_font_checksum_mismatch() {
+  prepare_prelude_sandbox
+
+  if CHECKSUM_STATUS=1 run_prelude darwin 2>/dev/null; then
+    fail 'prelude succeeded with a font checksum mismatch'
+  fi
+
+  assert_call_count '^unzip .*Jetendard.zip' 0
+  [[ ! -e "$test_sandbox/home/Library/Fonts/Jetendard.zip" ]] || fail 'mismatched font archive was left behind'
 }
 
 test_linux_prelude_runs_twice() {
@@ -506,7 +534,19 @@ test_linux_prelude_runs_twice() {
   [[ " $apt_install_call " != *' tree '* ]] || fail 'Ubuntu still installs tree'
   assert_call_count '^sudo apt-get update$' 2
   assert_call_count '^sudo apt-get install --yes libfuse2$' 2
+  assert_call_count '^sha256sum --check --status$' 5
+  assert_call_count '^sudo add-apt-repository --yes universe$' 2
   assert_call_count '^sudo apt ' 0
+}
+
+test_debian_prelude_skips_ubuntu_repositories() {
+  prepare_prelude_sandbox
+
+  LSB_ID=Debian run_prelude linux
+
+  assert_call_count '^sudo add-apt-repository ' 0
+  assert_call_count '^sudo apt-get update$' 1
+  assert_call_count '^sudo apt-get install --yes libfuse2$' 1
 }
 
 test_herdr_config_supports_cjk_prefix() {
@@ -1137,9 +1177,15 @@ run_test() {
       ;;
     darwin)
       test_darwin_prelude_runs_twice
+      cleanup
+      test_sandbox=""
+      test_darwin_prelude_rejects_font_checksum_mismatch
       ;;
     linux)
       test_linux_prelude_runs_twice
+      cleanup
+      test_sandbox=""
+      test_debian_prelude_skips_ubuntu_repositories
       ;;
     herdr)
       test_zshrc_loads_fragment_for_current_os

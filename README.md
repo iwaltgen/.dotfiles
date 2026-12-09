@@ -1,13 +1,13 @@
-# macOS Apple Silicon 및 Ubuntu용 Dotfiles
+# macOS Apple Silicon 및 Debian 계열 Linux용 Dotfiles
 
-Apple Silicon 기반 macOS 및 Ubuntu Linux용 개인 설정과 부트스트랩 스크립트입니다.
+Apple Silicon 기반 macOS 및 Debian 계열 Linux용 개인 설정과 부트스트랩 스크립트입니다.
 
 ## 지원 시스템
 
 - Apple Silicon 기반 macOS
-- Ubuntu Linux
+- Debian 계열 Linux (Debian, Ubuntu)
 
-macOS 부트스트랩은 Homebrew가 `/opt/homebrew`에 설치되어 있다고 가정합니다. Linux 부트스트랩은 Ubuntu 전용 `apt` 저장소와 패키지를 사용합니다.
+macOS 부트스트랩은 Homebrew가 `/opt/homebrew`에 설치되어 있다고 가정합니다. Linux 부트스트랩은 `apt`로 패키지를 설치합니다. Ubuntu에서만 최신 Git용 `git-core` PPA와 `universe` 저장소를 추가합니다.
 
 ## 시작하기 전에
 
@@ -15,7 +15,7 @@ macOS 부트스트랩은 Homebrew가 `/opt/homebrew`에 설치되어 있다고 �
 
 - 설정 진입점을 실행하기 전에 [Zsh](https://zsh.sourceforge.io/)를 설치하세요.
 - 이 저장소를 복제하기 전에 [Git](https://git-scm.com/)을 설치하세요.
-- Ubuntu에서는 필요한 경우 `sudo apt install zsh git`으로 두 필수 도구를 모두 설치하세요.
+- Debian 계열에서는 필요한 경우 `sudo apt install zsh git`으로 두 필수 도구를 모두 설치하세요.
 
 Homebrew와 mise는 설정 스크립트가 설치하므로 사전 준비 항목이 아닙니다.
 

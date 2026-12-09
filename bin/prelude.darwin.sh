@@ -49,27 +49,39 @@ pushd "$HOME/.dotfiles/brew" || exit 1
 brew bundle || exit 1
 popd || exit 1
 
-# jetendard 폰트 (JetBrainsMono Nerd Font Mono + Pretendard 한글 글리프. 상위 Homebrew cask 없음)
-jetendard_fonts_dir="$HOME/Library/Fonts"
-mkdir -p "$jetendard_fonts_dir" || exit 1
-if [[ ! -f "$jetendard_fonts_dir/Jetendard-Regular.ttf" ]]; then
-  pushd "$jetendard_fonts_dir" || exit 1
-  wget --output-document Jetendard.zip https://github.com/kuskhan/jetendard/releases/download/v0.1.0/Jetendard-TTF.zip || exit 1
+# 내려받은 파일의 SHA-256이 기대값과 다르면 파일을 지우고 실패합니다.
+download_verified() {
+  local url="$1" file="$2" sha256="$3"
+  wget --output-document "$file" "$url" || return 1
+  if ! print -r -- "$sha256  $file" | shasum -a 256 --check --status; then
+    print -u2 -- "체크섬이 일치하지 않습니다: $url"
+    rm -f "$file"
+    return 1
+  fi
+}
+
+# 폰트 (상위 Homebrew cask 없음)
+fonts_dir="$HOME/Library/Fonts"
+mkdir -p "$fonts_dir" || exit 1
+pushd "$fonts_dir" || exit 1
+
+# jetendard: JetBrainsMono Nerd Font Mono + Pretendard 한글 글리프
+if [[ ! -f Jetendard-Regular.ttf ]]; then
+  download_verified https://github.com/kuskhan/jetendard/releases/download/v0.1.0/Jetendard-TTF.zip Jetendard.zip \
+    399ab416895c01ddc1d43db509d7aa7cede4ad209f597ae8639c6d0194c2b133 || exit 1
   unzip -oqj Jetendard.zip 'ttf/*' -d . || exit 1
   rm Jetendard.zip || exit 1
-  popd || exit 1
 fi
 
-# yeomil mono nerd font (Geist Mono + Pretendard, Nerd Fonts 패치. 상위 Homebrew cask 없음)
-yeomil_fonts_dir="$HOME/Library/Fonts"
-mkdir -p "$yeomil_fonts_dir" || exit 1
-if [[ ! -f "$yeomil_fonts_dir/YeomilMonoNerdFont-Regular.ttf" ]]; then
-  pushd "$yeomil_fonts_dir" || exit 1
-  wget --output-document YeomilMono.zip https://github.com/taevel02/yeomil-mono/releases/download/v1.1.2/YeomilMono-NerdFont-TTF.zip || exit 1
+# yeomil mono nerd font: Geist Mono + Pretendard, Nerd Fonts 패치
+if [[ ! -f YeomilMonoNerdFont-Regular.ttf ]]; then
+  download_verified https://github.com/taevel02/yeomil-mono/releases/download/v1.1.2/YeomilMono-NerdFont-TTF.zip YeomilMono.zip \
+    4f006ef6cdb1b1eaa2288907da2336078ecb19b61e2c4d59d5230e487e7abb40 || exit 1
   unzip -oq YeomilMono.zip -d . || exit 1
   rm YeomilMono.zip || exit 1
-  popd || exit 1
 fi
+
+popd || exit 1
 
 # 키 반복
 defaults write -g ApplePressAndHoldEnabled -bool false || exit 1
