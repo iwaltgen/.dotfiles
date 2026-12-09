@@ -8,7 +8,6 @@ if [[ -n "${HERDR_EXEC:-}" ]]; then
 fi
 
 export LANG=en_US.UTF-8
-export TERM=xterm-256color
 export EDITOR=nvim
 
 # mise
