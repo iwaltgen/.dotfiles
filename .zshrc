@@ -115,9 +115,6 @@ SAVEHIST=99999999
 # shell integrations for CLI tools installed by mise
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 (( $+commands[direnv] )) && eval "$(direnv hook zsh)"
-# 셀프 호스팅 동기화 주소는 공개 저장소에 두지 않고 머신별 파일에서 읽습니다(atuin/README.md).
-[[ -r ${XDG_CONFIG_HOME:-$HOME/.config}/atuin/sync_address ]] &&
-  export ATUIN_SYNC_ADDRESS="$(<${XDG_CONFIG_HOME:-$HOME/.config}/atuin/sync_address)"
 (( $+commands[atuin] )) && eval "$(atuin init zsh --disable-up-arrow)"
 (( $+commands[starship] )) && eval "$(starship init zsh)"
 

@@ -1,5 +1,0 @@
-# Atuin 동기화 서버 머신에만 적용합니다. bin/atuin-server.darwin.sh가 ~/.config/mise/conf.d로 연결합니다.
-[tools]
-# mise 레지스트리에 atuin-server 백엔드가 없어 github 백엔드를 씁니다.
-# 설치할 때 GitHub API digest 체크섬과 GitHub artifact attestation을 검증합니다.
-"github:atuinsh/atuin" = { version = "latest", asset_pattern = "atuin-server-aarch64-apple-darwin.tar.gz" }
