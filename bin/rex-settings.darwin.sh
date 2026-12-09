@@ -2,7 +2,7 @@
 
 # Ghostty 설정에서 옮긴 Rex 앱 설정을 적용합니다. 여러 번 실행해도 결과가 같습니다.
 # 앱 설정은 Rex 앱(UserDefaults)이 저장하므로 init.lua로 관리할 수 없고, 앱이 실행 중이어야 합니다.
-# 앱이 여러 개 연결되어 있으면 REX_CLIENT로 대상을 지정합니다.
+# 이 Mac에서 실행 중인 앱에 적용합니다. 다른 대상은 REX_CLIENT로 지정합니다.
 
 [[ "$(uname -s)" == Darwin ]] || exit 0
 
@@ -28,8 +28,14 @@ set_theme() {
 }
 
 [[ -x "$rex_bin" ]] || fail "Rex가 설치되어 있지 않습니다: $rex_bin"
-"$rex_bin" client list --json | jq -e '.clients[] | select(.info.kind == "app")' > /dev/null \
-  || fail "Rex 앱이 연결되어 있지 않습니다. 앱을 실행한 뒤 다시 실행하세요."
+# 원격 앱도 같은 서버에 연결될 수 있으므로, 로컬 앱 프로세스의 PID로 client를 고릅니다.
+if [[ -z "$REX_CLIENT" ]]; then
+  app_pid="$(pgrep -fx /Applications/Rex.app/Contents/MacOS/Rex)" || fail "Rex 앱을 실행한 뒤 다시 실행하세요."
+  REX_CLIENT="$("$rex_bin" client list --json | jq -r --argjson pid "$app_pid" \
+    'first(.clients[] | select(.info.kind == "app" and .principal.pid == $pid) | .client_id)')"
+  [[ -n "$REX_CLIENT" ]] || fail "로컬 Rex 앱이 서버에 연결되어 있지 않습니다."
+  export REX_CLIENT
+fi
 
 # 터미널 폰트(Terminal Font): 터미널 글꼴입니다. 값은 설치된 폰트 이름입니다.
 #   **Jetendard**  JetBrainsMono Nerd Font Mono에 Pretendard 한글 글리프를 더한 글꼴입니다. prelude.darwin.sh가 설치합니다.
