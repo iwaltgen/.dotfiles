@@ -191,5 +191,16 @@ update-cli-tools() {
     command nvim --headless '+Lazy! sync' +qa || return
     # build 훅의 :TSUpdate는 비동기라 headless 종료 전에 끝나지 않으므로 기다린다
     command nvim --headless '+lua require("nvim-treesitter").update():wait(300000)' +qa || return
+
+    # 갱신으로 바뀌는 저장소 파일은 lockfile뿐이므로 그 파일만 확인 후 커밋한다
+    local repo="$HOME/.dotfiles" lockfile=nvim/lazy-lock.json
+    if [[ -n "$(command git -C "$repo" status --porcelain -- "$lockfile" 2>/dev/null)" ]]; then
+      command git -C "$repo" --no-pager diff --stat -- "$lockfile"
+      local answer
+      read -r -u 0 "answer?$lockfile 변경을 커밋할까요? [y/N] "
+      if [[ "$answer" == [yY]* ]]; then
+        command git -C "$repo" commit -m 'chore: Neovim 플러그인 lockfile 갱신' -- "$lockfile" || return
+      fi
+    fi
   fi
 }

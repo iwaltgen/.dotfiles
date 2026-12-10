@@ -729,6 +729,13 @@ print -r -- "mise $*" >> "$CALLS_LOG"'
 
   write_executable "$fake_bin/nvim" '#!/bin/zsh
 print -r -- "nvim $*" >> "$CALLS_LOG"'
+
+  write_executable "$fake_bin/git" '#!/bin/zsh
+[[ "$1" == -C ]] && shift 2
+print -r -- "git $*" >> "$CALLS_LOG"
+if [[ "$1" == status && "${GIT_FAKE_DIRTY:-0}" == 1 ]]; then
+  print -r -- " M nvim/lazy-lock.json"
+fi'
 }
 
 run_zshrc_cli() {
@@ -744,6 +751,7 @@ run_zshrc_cli() {
     ZSHRC_CLI_COMMAND="$command_text" \
     ZSHRC_CLI_PRELUDE="$prelude_text" \
     BREW_FAKE_FAIL_UPGRADE="${BREW_FAKE_FAIL_UPGRADE:-0}" \
+    GIT_FAKE_DIRTY="${GIT_FAKE_DIRTY:-0}" \
     /bin/zsh -c 'eval "$ZSHRC_CLI_PRELUDE"; source "$ZSHRC_CLI_UNDER_TEST"; eval "$ZSHRC_CLI_COMMAND"'
 }
 
@@ -979,7 +987,8 @@ mise self-update --yes
 mise upgrade --minimum-release-age 0s --interactive
 nvim --headless +Lazy! sync +qa
 nvim --headless +Lazy! sync +qa
-nvim --headless +lua require("nvim-treesitter").update():wait(300000) +qa'
+nvim --headless +lua require("nvim-treesitter").update():wait(300000) +qa
+git status --porcelain -- nvim/lazy-lock.json'
   [[ "$actual" == "$expected" ]] || \
     fail "CLI update order: expected '$expected', got '$actual'"
 }
@@ -1007,9 +1016,30 @@ test_zshrc_cli_update_supports_hosts_without_homebrew() {
 mise upgrade --minimum-release-age 0s --interactive
 nvim --headless +Lazy! sync +qa
 nvim --headless +Lazy! sync +qa
-nvim --headless +lua require("nvim-treesitter").update():wait(300000) +qa'
+nvim --headless +lua require("nvim-treesitter").update():wait(300000) +qa
+git status --porcelain -- nvim/lazy-lock.json'
   [[ "$actual" == "$expected" ]] || \
     fail "CLI update without Homebrew: expected '$expected', got '$actual'"
+}
+
+test_zshrc_cli_update_commits_lockfile_when_confirmed() {
+  prepare_zshrc_cli_sandbox
+
+  print y | GIT_FAKE_DIRTY=1 run_zshrc_cli 'update-cli-tools'
+
+  grep -Fxq 'git commit -m chore: Neovim 플러그인 lockfile 갱신 -- nvim/lazy-lock.json' "$test_sandbox/calls.log" || \
+    fail 'CLI update did not commit the lockfile after confirmation'
+}
+
+test_zshrc_cli_update_keeps_lockfile_when_declined() {
+  prepare_zshrc_cli_sandbox
+
+  print n | GIT_FAKE_DIRTY=1 run_zshrc_cli 'update-cli-tools'
+
+  grep -q '^git --no-pager diff --stat' "$test_sandbox/calls.log" || \
+    fail 'CLI update did not show the lockfile change before asking'
+  ! grep -q '^git commit' "$test_sandbox/calls.log" || \
+    fail 'CLI update committed the lockfile without confirmation'
 }
 
 test_zshrc_cli_update_skips_neovim_when_missing() {
@@ -1289,6 +1319,12 @@ run_test() {
       cleanup
       test_sandbox=""
       test_zshrc_cli_update_skips_neovim_when_missing
+      cleanup
+      test_sandbox=""
+      test_zshrc_cli_update_commits_lockfile_when_confirmed
+      cleanup
+      test_sandbox=""
+      test_zshrc_cli_update_keeps_lockfile_when_declined
       cleanup
       test_sandbox=""
       ;;
