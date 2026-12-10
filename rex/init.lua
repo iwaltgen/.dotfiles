@@ -81,3 +81,56 @@ popup("popup_lazygit", "Lazygit Popup", "cmd+ctrl+[KeyG]", "lazygit")
 popup("popup_files", "File Picker Popup", "cmd+ctrl+[KeyE]",
   [[nvim -c "lua require('snacks').picker.files { hidden = vim.fn.isdirectory('.git') == 1 }"]])
 popup("popup_shell", "Shell Popup", "cmd+ctrl+[KeyT]", nil)
+
+-- 팝업을 축별로 절반 크기로 줄여 한쪽으로 붙입니다. 두 축을 모두 줄이면 1/4 크기가 됩니다.
+-- 같은 방향 키를 다시 누르면 그 축만 원래 크기로 돌아갑니다. 포커스된 floating layer만 바꿉니다.
+local margin, span = 0.025, 0.95
+
+local function focused_floating_layer()
+  local view = rex.session.view {}
+  for _, w in ipairs(view.windows) do
+    if w.window_id == view.active_window_id then
+      for _, l in ipairs(w.layers) do
+        if l.kind == "floating" then
+          for _, b in ipairs(l.blocks) do
+            if b.block_id == w.focused_block_id then return l end
+          end
+        end
+      end
+    end
+  end
+end
+
+-- 축 하나의 (위치, 크기)를 "full" / "first" / "second"로 해석합니다.
+local function axis_state(pos, size)
+  if size > span / 2 + 0.01 then return "full" end
+  return pos < 0.5 - 0.01 and "first" or "second"
+end
+
+local function axis_bounds(state)
+  if state == "full" then return margin, span end
+  return state == "first" and margin or margin + span / 2, span / 2
+end
+
+local function snap(name, title, key, axis, side)
+  rex.action {
+    name  = name,
+    title = title,
+    run   = function()
+      local l = focused_floating_layer()
+      if not l then return end
+      local b = l.bounds
+      local i = axis == "x" and 1 or 2
+      local cur = axis_state(b[i], b[i + 2])
+      b[i], b[i + 2] = axis_bounds(cur == side and "full" or side)
+      local _, err = rex.session.resize_layer { layer_id = l.layer_id, bounds = b }
+      if err ~= nil then error(err, 0) end
+    end,
+  }
+  rex.bind(key, name)
+end
+
+snap("popup_snap_left", "Popup Snap Left", "cmd+ctrl+[KeyH]", "x", "first")
+snap("popup_snap_right", "Popup Snap Right", "cmd+ctrl+[KeyL]", "x", "second")
+snap("popup_snap_up", "Popup Snap Up", "cmd+ctrl+[KeyK]", "y", "first")
+snap("popup_snap_down", "Popup Snap Down", "cmd+ctrl+[KeyJ]", "y", "second")
