@@ -726,6 +726,9 @@ fi'
 
   write_executable "$fake_bin/mise" '#!/bin/zsh
 print -r -- "mise $*" >> "$CALLS_LOG"'
+
+  write_executable "$fake_bin/nvim" '#!/bin/zsh
+print -r -- "nvim $*" >> "$CALLS_LOG"'
 }
 
 run_zshrc_cli() {
@@ -973,7 +976,10 @@ test_zshrc_cli_updates_tools() {
   local expected='brew upgrade -y
 brew cleanup --prune=all
 mise self-update --yes
-mise upgrade --minimum-release-age 0s --interactive'
+mise upgrade --minimum-release-age 0s --interactive
+nvim --headless +Lazy! sync +qa
+nvim --headless +Lazy! sync +qa
+nvim --headless +lua require("nvim-treesitter").update():wait(300000) +qa'
   [[ "$actual" == "$expected" ]] || \
     fail "CLI update order: expected '$expected', got '$actual'"
 }
@@ -998,9 +1004,22 @@ test_zshrc_cli_update_supports_hosts_without_homebrew() {
 
   local actual="$(<"$test_sandbox/calls.log")"
   local expected='mise self-update --yes
-mise upgrade --minimum-release-age 0s --interactive'
+mise upgrade --minimum-release-age 0s --interactive
+nvim --headless +Lazy! sync +qa
+nvim --headless +Lazy! sync +qa
+nvim --headless +lua require("nvim-treesitter").update():wait(300000) +qa'
   [[ "$actual" == "$expected" ]] || \
     fail "CLI update without Homebrew: expected '$expected', got '$actual'"
+}
+
+test_zshrc_cli_update_skips_neovim_when_missing() {
+  prepare_zshrc_cli_sandbox
+  rm "$test_sandbox/bin/nvim"
+
+  run_zshrc_cli 'update-cli-tools'
+
+  ! grep -q '^nvim ' "$test_sandbox/calls.log" || \
+    fail 'CLI update ran Neovim sync without nvim installed'
 }
 
 prepare_superpowers_docs_link_sandbox() {
@@ -1267,6 +1286,9 @@ run_test() {
       cleanup
       test_sandbox=""
       test_zshrc_cli_update_supports_hosts_without_homebrew
+      cleanup
+      test_sandbox=""
+      test_zshrc_cli_update_skips_neovim_when_missing
       cleanup
       test_sandbox=""
       ;;

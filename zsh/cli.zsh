@@ -184,4 +184,12 @@ update-cli-tools() {
 
   command mise self-update --yes || return
   command mise upgrade --minimum-release-age 0s --interactive || return
+
+  if (( $+commands[nvim] )); then
+    # AstroNvim이 갱신되면 새 버전 고정 목록은 다음 실행에서 적용되므로 두 번 동기화한다
+    command nvim --headless '+Lazy! sync' +qa || return
+    command nvim --headless '+Lazy! sync' +qa || return
+    # build 훅의 :TSUpdate는 비동기라 headless 종료 전에 끝나지 않으므로 기다린다
+    command nvim --headless '+lua require("nvim-treesitter").update():wait(300000)' +qa || return
+  fi
 }
