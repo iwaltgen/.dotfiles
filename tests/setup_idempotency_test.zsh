@@ -152,7 +152,8 @@ test_setup_runs_twice() {
   local elixir_check_line
   local install_line
 
-  mkdir -p "$home/.codex" "$home/.claude"
+  mkdir -p "$home/.codex" "$home/.claude" \
+    "$home/.aifiles/.agents/skills/wiki-recall" "$home/.aifiles/.claude/skills/wiki-recall"
   print -r -- '로컬 Codex 설정' > "$home/.codex/config.toml"
   print -r -- '로컬 Claude 설정' > "$home/.claude/settings.json"
 
@@ -198,6 +199,8 @@ test_setup_runs_twice() {
   assert_symlink "$home/.codex/AGENTS.md" "$home/.dotfiles/GLOBAL_AGENTS.md"
   assert_symlink "$home/.codex/shared.config.toml" "$home/.dotfiles/codex/shared.config.toml"
   assert_symlink "$home/.claude/shared.settings.json" "$home/.dotfiles/claude/shared.settings.json"
+  assert_symlink "$home/.agents/skills/wiki-recall" "$home/.aifiles/.agents/skills/wiki-recall"
+  assert_symlink "$home/.claude/skills/wiki-recall" "$home/.aifiles/.claude/skills/wiki-recall"
   [[ "$(<"$home/.codex/config.toml")" == '로컬 Codex 설정' ]] || fail '로컬 Codex 설정이 변경되었습니다'
   [[ "$(<"$home/.claude/settings.json")" == '로컬 Claude 설정' ]] || fail '로컬 Claude 설정이 변경되었습니다'
   if [[ $OSTYPE == darwin* ]]; then
@@ -220,6 +223,19 @@ test_setup_does_not_source_shell_config() {
   fi
   [[ "$output" == *'설치를 마쳤습니다. 새 터미널을 열어 셸 설정을 다시 읽으세요.'* ]] || \
     fail 'setup does not tell the user to open a new terminal'
+}
+
+test_setup_skips_wiki_skill_without_aifiles() {
+  prepare_setup_sandbox
+
+  local home="$test_sandbox/home"
+
+  run_setup
+
+  [[ ! -e "$home/.agents/skills/wiki-recall" && ! -L "$home/.agents/skills/wiki-recall" ]] || \
+    fail 'wiki-recall skill was linked without ~/.aifiles'
+  [[ ! -e "$home/.claude/skills/wiki-recall" && ! -L "$home/.claude/skills/wiki-recall" ]] || \
+    fail 'Claude wiki-recall skill was linked without ~/.aifiles'
 }
 
 test_setup_rejects_missing_link_source() {
@@ -1151,6 +1167,9 @@ run_test() {
       cleanup
       test_sandbox=""
       test_setup_does_not_source_shell_config
+      cleanup
+      test_sandbox=""
+      test_setup_skips_wiki_skill_without_aifiles
       cleanup
       test_sandbox=""
       test_setup_rejects_missing_link_source

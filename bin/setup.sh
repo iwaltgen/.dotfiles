@@ -151,6 +151,13 @@ link_dotfile "$HOME/.dotfiles/GLOBAL_AGENTS.md" "$HOME/.codex/AGENTS.md" || exit
 link_dotfile "$HOME/.dotfiles/claude/shared.settings.json" "$HOME/.claude/shared.settings.json" || exit 1
 link_dotfile "$HOME/.dotfiles/codex/shared.config.toml" "$HOME/.codex/shared.config.toml" || exit 1
 
+# 개인 Wiki(~/.aifiles)가 동기화된 머신에서만 전역 조회 스킬을 연결한다
+if [[ -d "$HOME/.aifiles/.agents/skills/wiki-recall" ]]; then
+  mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills" || exit 1
+  link_dotfile "$HOME/.aifiles/.agents/skills/wiki-recall" "$HOME/.agents/skills/wiki-recall" || exit 1
+  link_dotfile "$HOME/.aifiles/.claude/skills/wiki-recall" "$HOME/.claude/skills/wiki-recall" || exit 1
+fi
+
 if [[ $OSTYPE == darwin* ]]; then
   link_dotfile "$HOME/.dotfiles/bin/idea.darwin.sh" "$HOME/.local/bin/idea" || exit 1
   link_dotfile "$HOME/.dotfiles/bin/ensure-superpowers-docs-link.darwin.sh" \
