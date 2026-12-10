@@ -86,15 +86,14 @@ popup("popup_shell", "Shell Popup", "cmd+ctrl+[KeyT]", nil)
 -- 같은 방향 키를 다시 누르면 그 축만 원래 크기로 돌아갑니다. 포커스된 floating layer만 바꿉니다.
 local margin, span = 0.025, 0.95
 
-local function focused_floating_layer()
+-- active_window_id는 세션 공용이라 클라이언트가 여럿이면 보고 있는 창과 다를 수 있어 ctx.block_id로 찾습니다.
+local function floating_layer_of(block_id)
   local view = rex.session.view {}
   for _, w in ipairs(view.windows) do
-    if w.window_id == view.active_window_id then
-      for _, l in ipairs(w.layers) do
-        if l.kind == "floating" then
-          for _, b in ipairs(l.blocks) do
-            if b.block_id == w.focused_block_id then return l end
-          end
+    for _, l in ipairs(w.layers) do
+      if l.kind == "floating" then
+        for _, b in ipairs(l.blocks) do
+          if b.block_id == block_id then return l end
         end
       end
     end
@@ -116,8 +115,8 @@ local function snap(name, title, key, axis, side)
   rex.action {
     name  = name,
     title = title,
-    run   = function()
-      local l = focused_floating_layer()
+    run   = function(ctx)
+      local l = floating_layer_of(ctx.block_id)
       if not l then return end
       local b = l.bounds
       local i = axis == "x" and 1 or 2
