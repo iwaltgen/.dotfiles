@@ -1,5 +1,6 @@
 {
   "language": "Korean",
+  "model": "opusplan",
   "advisorModel": "fable",
   "theme": "auto",
   "voiceEnabled": false,
