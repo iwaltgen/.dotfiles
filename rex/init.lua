@@ -135,3 +135,52 @@ snap("popup_snap_left", "Popup Snap Left", "cmd+shift+[KeyH]", "x", "first")
 snap("popup_snap_right", "Popup Snap Right", "cmd+shift+[KeyL]", "x", "second")
 snap("popup_snap_up", "Popup Snap Up", "cmd+shift+[KeyK]", "y", "first")
 snap("popup_snap_down", "Popup Snap Down", "cmd+shift+[KeyJ]", "y", "second")
+
+-- 키를 누른 block이 있는 창의 floating layer들(뒤→앞 순서)과 그 block이 속한 floating layer를 찾습니다.
+local function floating_layers_of(block_id)
+  local view = rex.session.view {}
+  for _, w in ipairs(view.windows) do
+    local floats, current, found = {}, nil, false
+    for _, l in ipairs(w.layers) do
+      for _, b in ipairs(l.blocks) do
+        if b.block_id == block_id then
+          found = true
+          if l.kind == "floating" then current = l end
+        end
+      end
+      if l.kind == "floating" then table.insert(floats, l) end
+    end
+    if found then return floats, current end
+  end
+  return {}
+end
+
+local function focus_layer(l)
+  local _, err = rex.session.set_layer_state { layer_id = l.layer_id, state = "normal", focus = true }
+  if err ~= nil then error(err, 0) end
+end
+
+-- 같은 창의 팝업을 순환합니다. 타일 pane에 포커스가 있으면 맨 앞 팝업으로 갑니다. 최소화된 팝업은 복원됩니다.
+local function cycle(name, title, key, forward)
+  rex.action {
+    name  = name,
+    title = title,
+    run   = function(ctx)
+      local floats, current = floating_layers_of(ctx.block_id)
+      if #floats == 0 then return end
+      if not current then return focus_layer(floats[#floats]) end
+      if #floats == 1 then return end
+      if forward then return focus_layer(floats[1]) end
+      -- 이전: 현재 팝업을 맨 뒤로 보내고 그 아래 있던 팝업에 포커스를 줍니다.
+      local _, err = rex.session.lower_layer { layer_id = current.layer_id }
+      if err ~= nil then error(err, 0) end
+      for i = #floats, 1, -1 do
+        if floats[i].layer_id ~= current.layer_id then return focus_layer(floats[i]) end
+      end
+    end,
+  }
+  rex.bind(key, name)
+end
+
+cycle("popup_next", "Next Popup", "cmd+ctrl+[BracketRight]", true)
+cycle("popup_previous", "Previous Popup", "cmd+ctrl+[BracketLeft]", false)
