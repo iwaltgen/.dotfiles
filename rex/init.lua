@@ -45,7 +45,7 @@ rex.bind("repeat/alt+[KeyL]", "pane.move", { direction = "right" })
 rex.bind("cmd+left", "pane.send_key", { key = "home" })
 rex.bind("cmd+right", "pane.send_key", { key = "end" })
 
--- Herdr: cmd+ctrl+g/e/t 팝업을 플로팅 pane으로 엽니다. 명령이 끝나면 pane도 닫힙니다.
+-- Herdr: cmd+ctrl+g/d/e/t 팝업을 플로팅 pane으로 엽니다. 명령이 끝나면 pane도 닫힙니다.
 local terminal = "com.superlogical.terminal"
 -- pwd 메서드는 셸이 OSC 7을 보고해야 채워지므로 프로세스의 cwd를 씁니다.
 local function current_dir()
@@ -78,6 +78,7 @@ local function popup(name, title, key, command)
 end
 
 popup("popup_lazygit", "Lazygit Popup", "cmd+ctrl+[KeyG]", "lazygit")
+popup("popup_lazydocker", "Lazydocker Popup", "cmd+ctrl+[KeyD]", "lazydocker")
 popup("popup_files", "File Picker Popup", "cmd+ctrl+[KeyE]",
   [[nvim -c "lua require('snacks').picker.files { hidden = vim.fn.isdirectory('.git') == 1 }"]])
 popup("popup_shell", "Shell Popup", "cmd+ctrl+[KeyT]", nil)
