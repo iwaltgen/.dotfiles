@@ -22,6 +22,7 @@
     "html": true,
     "lua": true,
     "sql": true,
+    "env": true,
     "toml": true,
     "proto": true,
     "mdx": true,
