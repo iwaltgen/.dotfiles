@@ -157,7 +157,8 @@ local function cycle(name, title, key, forward)
       if #floats == 0 then return end
       if not current then return focus_layer(floats[#floats]) end
       if #floats == 1 then return end
-      if forward then return focus_layer(floats[1]) end
+      -- 다음: 맨 뒤 팝업을 올립니다. 포커스된 팝업이 맨 뒤에 있으면 그 위 팝업을 올립니다.
+      if forward then return focus_layer(floats[floats[1] == current and 2 or 1]) end
       -- 이전: 현재 팝업을 맨 뒤로 보내고 그 아래 있던 팝업에 포커스를 줍니다.
       local _, err = rex.session.lower_layer { layer_id = current.layer_id }
       if err ~= nil then error(err, 0) end
