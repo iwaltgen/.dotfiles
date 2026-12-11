@@ -87,18 +87,24 @@ popup("popup_shell", "Shell Popup", "cmd+ctrl+[KeyT]", nil)
 -- 같은 방향 키를 다시 누르면 그 축만 원래 크기로 돌아갑니다. 포커스된 floating layer만 바꿉니다.
 local margin, span = 0.025, 0.95
 
+-- 키를 누른 block이 있는 창의 floating layer들(뒤→앞 순서)과 그 block이 속한 floating layer를 찾습니다.
 -- active_window_id는 세션 공용이라 클라이언트가 여럿이면 보고 있는 창과 다를 수 있어 ctx.block_id로 찾습니다.
-local function floating_layer_of(block_id)
+local function floating_layers_of(block_id)
   local view = rex.session.view {}
   for _, w in ipairs(view.windows) do
+    local floats, current, found = {}, nil, false
     for _, l in ipairs(w.layers) do
-      if l.kind == "floating" then
-        for _, b in ipairs(l.blocks) do
-          if b.block_id == block_id then return l end
+      for _, b in ipairs(l.blocks) do
+        if b.block_id == block_id then
+          found = true
+          if l.kind == "floating" then current = l end
         end
       end
+      if l.kind == "floating" then table.insert(floats, l) end
     end
+    if found then return floats, current end
   end
+  return {}
 end
 
 -- 축 하나의 (위치, 크기)를 "full" / "first" / "second"로 해석합니다.
@@ -117,7 +123,7 @@ local function snap(name, title, key, axis, side)
     name  = name,
     title = title,
     run   = function(ctx)
-      local l = floating_layer_of(ctx.block_id)
+      local _, l = floating_layers_of(ctx.block_id)
       if not l then return end
       local b = l.bounds
       local i = axis == "x" and 1 or 2
@@ -135,25 +141,6 @@ snap("popup_snap_left", "Popup Snap Left", "cmd+shift+[KeyH]", "x", "first")
 snap("popup_snap_right", "Popup Snap Right", "cmd+shift+[KeyL]", "x", "second")
 snap("popup_snap_up", "Popup Snap Up", "cmd+shift+[KeyK]", "y", "first")
 snap("popup_snap_down", "Popup Snap Down", "cmd+shift+[KeyJ]", "y", "second")
-
--- 키를 누른 block이 있는 창의 floating layer들(뒤→앞 순서)과 그 block이 속한 floating layer를 찾습니다.
-local function floating_layers_of(block_id)
-  local view = rex.session.view {}
-  for _, w in ipairs(view.windows) do
-    local floats, current, found = {}, nil, false
-    for _, l in ipairs(w.layers) do
-      for _, b in ipairs(l.blocks) do
-        if b.block_id == block_id then
-          found = true
-          if l.kind == "floating" then current = l end
-        end
-      end
-      if l.kind == "floating" then table.insert(floats, l) end
-    end
-    if found then return floats, current end
-  end
-  return {}
-end
 
 local function focus_layer(l)
   local _, err = rex.session.set_layer_state { layer_id = l.layer_id, state = "normal", focus = true }
