@@ -8,6 +8,13 @@ CLI 도구는 mise([`mise/config.toml`](../mise/config.toml))가 우선입니다
 - mise 레지스트리에 동등한 백엔드가 없는 CLI
 - 그래픽 애플리케이션(`cask`)과 App Store 앱(`mas`)
 
+mise 백엔드가 있어도 다음은 Brewfile에 둡니다.
+
+- `ffmpeg`, `sqlite`: `efl`이 의존하므로 mise로 옮겨도 Homebrew 설치본이 남습니다.
+- `coreutils`: mise 백엔드는 uutils(Rust 재구현)라 GNU 동작과 다릅니다.
+- `mole`: mise 백엔드가 `github`뿐이라 `aqua`·`core`·`conda` 기준에 맞지 않습니다.
+- `cocoapods`: mise 백엔드가 `gem`이라 Ruby 런타임이 따로 필요합니다.
+
 ## 적용
 
 `bin/setup.sh`가 macOS에서 `brew bundle`을 실행합니다. 따로 적용하려면 다음을 실행합니다.
