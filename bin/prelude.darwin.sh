@@ -87,3 +87,12 @@ popd || exit 1
 defaults write -g ApplePressAndHoldEnabled -bool false || exit 1
 defaults write -g InitialKeyRepeat -int 10 || exit 1 # 일반 최솟값은 15 (225 ms)
 defaults write -g KeyRepeat -int 1 || exit 1 # 일반 최솟값은 2 (30 ms)
+
+# Look Up(cmd+ctrl+D, 심볼릭 핫키 70)을 꺼서 rex lazydocker 팝업이 키를 받게 합니다.
+# {...} 표기는 값을 문자열로 저장하므로 XML로 bool 타입을 지정합니다.
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 70 '<dict><key>enabled</key><false/></dict>' || exit 1
+# 비공개 도구라 없을 수 있습니다. 없으면 다시 로그인한 뒤에 적용됩니다.
+activate_settings=/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings
+if [[ -x "$activate_settings" ]]; then
+  "$activate_settings" -u
+fi

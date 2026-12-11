@@ -515,7 +515,7 @@ test_darwin_prelude_runs_twice() {
   assert_call_count '^wget .*Jetendard.zip' 1
   assert_call_count '^wget .*YeomilMono.zip' 1
   assert_call_count '^shasum -a 256 --check --status$' 2
-  assert_call_count '^defaults write ' 6
+  assert_call_count '^defaults write ' 8
 }
 
 test_darwin_prelude_rejects_font_checksum_mismatch() {
