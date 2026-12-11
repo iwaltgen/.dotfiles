@@ -199,31 +199,48 @@ rex.action {
 }
 rex.bind("ctrl+[KeyB]>[KeyI]", "copy_id")
 
--- 서버의 모든 세션에 있는 pane(팝업 포함)을 "제목 + 세션 / 창 / ID" 목록으로 보여 주고, 고른 pane의 ID를 복사합니다.
+-- srv(로컬 rex 또는 rex.server 핸들)의 모든 세션 pane을 items에 넣습니다. host가 있으면 원격 서버입니다.
+local function collect_panes(items, srv, host)
+  local list, err = srv.call("session.list")
+  if not list then
+    if host then return end -- 응답하지 않는 호스트는 건너뜁니다.
+    error(err, 0)
+  end
+  for _, s in ipairs(list.sessions) do
+    -- 원격 세션은 attach하지 않으면 view를 409로 거부합니다.
+    if host then srv.call("session.attach", { session_id = s.session_id }) end
+    local view = srv.session.view { session_id = s.session_id }
+    for _, w in ipairs(view and view.windows or {}) do
+      for _, l in ipairs(w.layers) do
+        for _, b in ipairs(l.blocks) do
+          -- 사이드바와 같은 터미널 제목을 씁니다. 터미널이 아니거나 제목이 없으면 pane 라벨로 대신합니다.
+          local t = srv.block.call(terminal, "title", { block_id = b.block_id, session_id = host and s.session_id or nil })
+          local title = t and t.title ~= "" and t.title or b.label or ""
+          local path = { s.label or "", w.label or "", b.block_id }
+          if host then table.insert(path, 1, host) end
+          table.insert(items, {
+            id       = b.block_id,
+            title    = title,
+            subtitle = table.concat(path, " / "),
+            detail   = l.kind == "floating" and "popup" or nil,
+          })
+        end
+      end
+    end
+    if host then srv.call("session.detach", { session_id = s.session_id }) end
+  end
+end
+
+-- 로컬과 등록된 원격 호스트(rex hosts)의 모든 pane(팝업 포함)을 "제목 + [호스트 /] 세션 / 창 / ID" 목록으로 보여 주고, 고른 pane의 ID를 복사합니다.
 rex.action {
   name  = "list_panes",
   title = "List All Panes",
   run   = function()
-    local list, err = rex.call("session.list")
-    if not list then error(err, 0) end
     local items = {}
-    for _, s in ipairs(list.sessions) do
-      local view = rex.session.view { session_id = s.session_id }
-      for _, w in ipairs(view and view.windows or {}) do
-        for _, l in ipairs(w.layers) do
-          for _, b in ipairs(l.blocks) do
-            -- 사이드바와 같은 터미널 제목을 씁니다. 터미널이 아니거나 제목이 없으면 pane 라벨로 대신합니다.
-            local t = rex.block.call(terminal, "title", { block_id = b.block_id })
-            local title = t and t.title ~= "" and t.title or b.label or ""
-            table.insert(items, {
-              id       = b.block_id,
-              title    = title,
-              subtitle = table.concat({ s.label or "", w.label or "", b.block_id }, " / "),
-              detail   = l.kind == "floating" and "popup" or nil,
-            })
-          end
-        end
-      end
+    collect_panes(items, rex)
+    for _, host in ipairs(rex.servers()) do
+      local ok, srv = pcall(rex.server, host)
+      if ok and srv then collect_panes(items, srv, host) end
     end
     local id = rex.ui.pick { title = "All Panes", items = items }
     if not id then return end
