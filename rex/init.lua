@@ -172,3 +172,63 @@ end
 
 cycle("popup_next", "Next Popup", "cmd+ctrl+[BracketRight]", true)
 cycle("popup_previous", "Previous Popup", "cmd+ctrl+[BracketLeft]", false)
+
+-- 창 제목에는 ID 끝 8자리만 보이므로, 세션·창·pane 전체 ID를 골라 클립보드에 복사합니다.
+-- 우클릭 메뉴는 Lua로 확장할 수 없어 명령 팔레트 목록을 씁니다.
+rex.action {
+  name  = "copy_id",
+  title = "Copy Session/Window/Pane ID",
+  run   = function(ctx)
+    local view = rex.session.view {}
+    local items = { { id = view.session_id, title = "Session: " .. (view.label or ""), subtitle = view.session_id } }
+    for _, w in ipairs(view.windows) do
+      for _, l in ipairs(w.layers) do
+        for _, b in ipairs(l.blocks) do
+          if b.block_id == ctx.block_id then
+            table.insert(items, { id = w.window_id, title = "Window: " .. (w.label or ""), subtitle = w.window_id })
+            table.insert(items, { id = b.block_id, title = "Pane: " .. (b.label or ""), subtitle = b.block_id })
+          end
+        end
+      end
+    end
+    local id = rex.ui.pick { title = "Copy ID", items = items }
+    if not id then return end
+    local r, err = rex.exec({ "pbcopy" }, { stdin = id })
+    if not r then error(err, 0) end
+  end,
+}
+rex.bind("ctrl+[KeyB]>[KeyI]", "copy_id")
+
+-- 서버의 모든 세션에 있는 pane(팝업 포함)을 "제목 + 세션 / 창 / ID" 목록으로 보여 주고, 고른 pane의 ID를 복사합니다.
+rex.action {
+  name  = "list_panes",
+  title = "List All Panes",
+  run   = function()
+    local list, err = rex.call("session.list")
+    if not list then error(err, 0) end
+    local items = {}
+    for _, s in ipairs(list.sessions) do
+      local view = rex.session.view { session_id = s.session_id }
+      for _, w in ipairs(view and view.windows or {}) do
+        for _, l in ipairs(w.layers) do
+          for _, b in ipairs(l.blocks) do
+            -- 사이드바와 같은 터미널 제목을 씁니다. 터미널이 아니거나 제목이 없으면 pane 라벨로 대신합니다.
+            local t = rex.block.call(terminal, "title", { block_id = b.block_id })
+            local title = t and t.title ~= "" and t.title or b.label or ""
+            table.insert(items, {
+              id       = b.block_id,
+              title    = title,
+              subtitle = table.concat({ s.label or "", w.label or "", b.block_id }, " / "),
+              detail   = l.kind == "floating" and "popup" or nil,
+            })
+          end
+        end
+      end
+    end
+    local id = rex.ui.pick { title = "All Panes", items = items }
+    if not id then return end
+    local r, e = rex.exec({ "pbcopy" }, { stdin = id })
+    if not r then error(e, 0) end
+  end,
+}
+rex.bind("ctrl+[KeyB]>shift+[KeyI]", "list_panes")
