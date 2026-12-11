@@ -41,5 +41,12 @@ Network Trash Folder
 Temporary Items
 .apdisk
 
-### dotenv ###
+### Secrets ###
 .env
+.env.*
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
+*.local.toml
