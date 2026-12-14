@@ -200,7 +200,8 @@ rex.action {
 rex.bind("ctrl+[KeyB]>[KeyI]", "copy_id")
 
 -- srv(로컬 rex 또는 rex.server 핸들)의 모든 세션 pane을 items에 넣습니다. host가 있으면 원격 서버입니다.
-local function collect_panes(items, srv, host)
+-- seen에 이미 있는 block은 건너뜁니다. 원격 세션에서 실행하면 로컬 rex 목록에도 그 원격 세션이 잡히기 때문입니다.
+local function collect_panes(items, srv, host, seen)
   local list, err = srv.call("session.list")
   if not list then
     if host then return end -- 응답하지 않는 호스트는 건너뜁니다.
@@ -208,26 +209,34 @@ local function collect_panes(items, srv, host)
   end
   for _, s in ipairs(list.sessions) do
     -- 원격 세션은 attach하지 않으면 view를 409로 거부합니다.
-    if host then srv.call("session.attach", { session_id = s.session_id }) end
+    -- rex.server 핸들은 앱의 원격 연결을 공유하므로, 앱이 보고 있는 세션을 detach하면 그 화면이 끊깁니다. 직접 attach한 세션만 detach합니다.
     local view = srv.session.view { session_id = s.session_id }
+    local attached = false
+    if not view and host then
+      attached = srv.call("session.attach", { session_id = s.session_id }) ~= nil
+      view = srv.session.view { session_id = s.session_id }
+    end
     for _, w in ipairs(view and view.windows or {}) do
       for _, l in ipairs(w.layers) do
         for _, b in ipairs(l.blocks) do
-          -- 사이드바와 같은 터미널 제목을 씁니다. 터미널이 아니거나 제목이 없으면 pane 라벨로 대신합니다.
-          local t = srv.block.call(terminal, "title", { block_id = b.block_id, session_id = host and s.session_id or nil })
-          local title = t and t.title ~= "" and t.title or b.label or ""
-          local path = { s.label or "", w.label or "", b.block_id }
-          if host then table.insert(path, 1, host) end
-          table.insert(items, {
-            id       = b.block_id,
-            title    = title,
-            subtitle = table.concat(path, " / "),
-            detail   = l.kind == "floating" and "popup" or nil,
-          })
+          if not seen[b.block_id] then
+            seen[b.block_id] = true
+            -- 사이드바와 같은 터미널 제목을 씁니다. 터미널이 아니거나 제목이 없으면 pane 라벨로 대신합니다.
+            local t = srv.block.call(terminal, "title", { block_id = b.block_id, session_id = host and s.session_id or nil })
+            local title = t and t.title ~= "" and t.title or b.label or ""
+            local path = { s.label or "", w.label or "", b.block_id }
+            if host then table.insert(path, 1, host) end
+            table.insert(items, {
+              id       = b.block_id,
+              title    = title,
+              subtitle = table.concat(path, " / "),
+              detail   = l.kind == "floating" and "popup" or nil,
+            })
+          end
         end
       end
     end
-    if host then srv.call("session.detach", { session_id = s.session_id }) end
+    if attached then srv.call("session.detach", { session_id = s.session_id }) end
   end
 end
 
@@ -236,12 +245,14 @@ rex.action {
   name  = "list_panes",
   title = "List All Panes",
   run   = function()
-    local items = {}
-    collect_panes(items, rex)
+    -- 원격을 먼저 모아 중복 pane에 호스트 라벨이 붙게 하고, 목록에는 로컬 pane을 위에 둡니다.
+    local items, remote, seen = {}, {}, {}
     for _, host in ipairs(rex.servers()) do
       local ok, srv = pcall(rex.server, host)
-      if ok and srv then collect_panes(items, srv, host) end
+      if ok and srv then collect_panes(remote, srv, host, seen) end
     end
+    collect_panes(items, rex, nil, seen)
+    for _, item in ipairs(remote) do table.insert(items, item) end
     local id = rex.ui.pick { title = "All Panes", items = items }
     if not id then return end
     local r, e = rex.exec({ "pbcopy" }, { stdin = id })
