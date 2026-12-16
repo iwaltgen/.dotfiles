@@ -120,7 +120,7 @@ local function axis_bounds(state)
   return state == "first" and margin or margin + span / 2, span / 2
 end
 
-local function snap(name, title, key, axis, side)
+local function snap_or_focus(name, title, key, axis, side)
   rex.action {
     name  = name,
     title = title,
@@ -139,10 +139,10 @@ local function snap(name, title, key, axis, side)
 end
 
 -- cmd+ctrl+hjkl은 Karabiner Vim Mode(ctrl+hjkl → 화살표)에 가로채이고, shift+cmd+화살표는 Rex 기본 Split Pane이라 cmd+shift+hjkl을 씁니다.
-snap("popup_snap_left", "Popup Snap Left", "cmd+shift+[KeyH]", "x", "first")
-snap("popup_snap_right", "Popup Snap Right", "cmd+shift+[KeyL]", "x", "second")
-snap("popup_snap_up", "Popup Snap Up", "cmd+shift+[KeyK]", "y", "first")
-snap("popup_snap_down", "Popup Snap Down", "cmd+shift+[KeyJ]", "y", "second")
+snap_or_focus("snap_or_focus_left", "Popup Snap Left", "cmd+shift+[KeyH]", "x", "first")
+snap_or_focus("snap_or_focus_right", "Popup Snap Right", "cmd+shift+[KeyL]", "x", "second")
+snap_or_focus("snap_or_focus_up", "Popup Snap Up", "cmd+shift+[KeyK]", "y", "first")
+snap_or_focus("snap_or_focus_down", "Popup Snap Down", "cmd+shift+[KeyJ]", "y", "second")
 
 local function focus_layer(l)
   local _, err = rex.session.set_layer_state { layer_id = l.layer_id, state = "normal", focus = true }
