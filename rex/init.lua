@@ -62,7 +62,7 @@ local function popup(name, title, key, command)
         bounds = { 0.025, 0.025, 0.95, 0.95 },
         layout = rex.layout.block {
           flavor  = "com.superlogical.terminal.shell",
-          -- .zshrc(fastfetch, 플러그인)가 화면에 보이지 않도록 비대화형으로 실행하고, PATH는 mise x로 잡습니다.
+          -- 바깥 셸은 .zshrc(fastfetch, 플러그인)가 화면에 보이지 않도록 비대화형으로 실행하고, PATH는 mise x로 잡습니다.
           -- 프로세스 종료로 닫히면 Rex가 나중에 만든 pane에 포커스를 주므로, cmd+w와 같은 닫기 요청으로 닫아 이전 포커스 pane으로 돌아갑니다.
           options = {
             command = { "zsh", "-lc", 'export LANG=en_US.UTF-8 EDITOR=nvim; "$HOME/.local/bin/mise" x -- ' .. command .. '; "$REX_BIN_DIR/rex" block close "$REX_BLOCK"' },
