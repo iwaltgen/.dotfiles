@@ -120,13 +120,18 @@ local function axis_bounds(state)
   return state == "first" and margin or margin + span / 2, span / 2
 end
 
-local function snap_or_focus(name, title, key, axis, side)
+-- 팝업에서는 그 방향으로 팝업을 붙이고, 타일 pane에서는 그 방향의 pane으로 포커스를 옮깁니다.
+local function snap_or_focus(name, title, key, direction, axis, side)
   rex.action {
     name  = name,
     title = title,
     run   = function(ctx)
       local _, l = floating_layers_of(ctx.block_id)
-      if not l then return end
+      if not l then
+        local _, err = rex.session.focus_direction { direction = direction }
+        if err ~= nil then error(err, 0) end
+        return
+      end
       local b = l.bounds
       local i = axis == "x" and 1 or 2
       local cur = axis_state(b[i], b[i + 2])
@@ -139,10 +144,10 @@ local function snap_or_focus(name, title, key, axis, side)
 end
 
 -- cmd+ctrl+hjkl은 Karabiner Vim Mode(ctrl+hjkl → 화살표)에 가로채이고, shift+cmd+화살표는 Rex 기본 Split Pane이라 cmd+shift+hjkl을 씁니다.
-snap_or_focus("snap_or_focus_left", "Popup Snap Left", "cmd+shift+[KeyH]", "x", "first")
-snap_or_focus("snap_or_focus_right", "Popup Snap Right", "cmd+shift+[KeyL]", "x", "second")
-snap_or_focus("snap_or_focus_up", "Popup Snap Up", "cmd+shift+[KeyK]", "y", "first")
-snap_or_focus("snap_or_focus_down", "Popup Snap Down", "cmd+shift+[KeyJ]", "y", "second")
+snap_or_focus("snap_or_focus_left", "Popup Snap / Focus Pane Left", "cmd+shift+[KeyH]", "left", "x", "first")
+snap_or_focus("snap_or_focus_right", "Popup Snap / Focus Pane Right", "cmd+shift+[KeyL]", "right", "x", "second")
+snap_or_focus("snap_or_focus_up", "Popup Snap / Focus Pane Up", "cmd+shift+[KeyK]", "up", "y", "first")
+snap_or_focus("snap_or_focus_down", "Popup Snap / Focus Pane Down", "cmd+shift+[KeyJ]", "down", "y", "second")
 
 local function focus_layer(l)
   local _, err = rex.session.set_layer_state { layer_id = l.layer_id, state = "normal", focus = true }
