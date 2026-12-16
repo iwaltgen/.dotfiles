@@ -5,7 +5,7 @@ return {
   "AstroNvim/astrocore",
   ---@type AstroCoreOpts
   opts = function(_, opts)
-    opts.diagnostics.jump.float = nil
+    opts.diagnostics.jump.on_jump = nil -- 진단 이동 시 float 자동 표시 끄기
 
     return vim.tbl_deep_extend("force", opts, {
       -- vim options can be configured here
