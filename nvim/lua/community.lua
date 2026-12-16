@@ -6,7 +6,6 @@ return {
 
   { import = "astrocommunity.recipes.heirline-nvchad-statusline" },
   { import = "astrocommunity.recipes.picker-nvchad-theme" },
-  { import = "astrocommunity.recipes.vscode" },
 
   { import = "astrocommunity.bars-and-lines.smartcolumn-nvim" },
 
@@ -17,17 +16,17 @@ return {
   { import = "astrocommunity.pack.yaml" },
   { import = "astrocommunity.pack.toml" },
   { import = "astrocommunity.pack.lua" },
-  { import = "astrocommunity.pack.typescript-all-in-one" },
+  { import = "astrocommunity.pack.typescript" },
   { import = "astrocommunity.pack.go" },
-  { import = "astrocommunity.pack.elixir-phoenix" },
-  { import = "astrocommunity.pack.python" },
+  -- pack.python 통째 import는 하위 pack(pyrefly·ruff·ty 등)까지 모두 불러오므로 개별 지정
+  { import = "astrocommunity.pack.python.base" },
+  { import = "astrocommunity.pack.python.basedpyright" },
+  { import = "astrocommunity.pack.python.ruff" },
   { import = "astrocommunity.pack.sql" },
   { import = "astrocommunity.pack.proto" },
   { import = "astrocommunity.pack.html-css" },
   { import = "astrocommunity.pack.tailwindcss" },
   { import = "astrocommunity.pack.mdx" },
-  { import = "astrocommunity.pack.dart" },
   { import = "astrocommunity.pack.rust" },
-  { import = "astrocommunity.pack.terraform" },
   { import = "astrocommunity.pack.docker" },
 }
