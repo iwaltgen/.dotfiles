@@ -63,9 +63,10 @@ local function popup(name, title, key, command)
         layout = rex.layout.block {
           flavor  = "com.superlogical.terminal.shell",
           -- .zshrc(fastfetch, 플러그인)가 화면에 보이지 않도록 비대화형으로 실행하고, PATH는 mise x로 잡습니다.
+          -- 프로세스 종료로 닫히면 Rex가 나중에 만든 pane에 포커스를 주므로, cmd+w와 같은 닫기 요청으로 닫아 이전 포커스 pane으로 돌아갑니다.
           options = {
-            command = command and { "zsh", "-lc", 'export LANG=en_US.UTF-8 EDITOR=nvim; exec "$HOME/.local/bin/mise" x -- ' .. command },
-            shell = command and "none",
+            command = { "zsh", "-lc", 'export LANG=en_US.UTF-8 EDITOR=nvim; "$HOME/.local/bin/mise" x -- ' .. command .. '; "$REX_BIN_DIR/rex" block close "$REX_BLOCK"' },
+            shell = "none",
             cwd = current_dir(),
           },
         },
@@ -81,7 +82,8 @@ popup("popup_lazygit", "Lazygit Popup", "cmd+ctrl+[KeyG]", "lazygit")
 popup("popup_lazydocker", "Lazydocker Popup", "cmd+ctrl+[KeyD]", "lazydocker")
 popup("popup_files", "File Picker Popup", "cmd+ctrl+[KeyE]",
   [[nvim -c "lua require('snacks').picker.files { hidden = vim.fn.isdirectory('.git') == 1 }"]])
-popup("popup_shell", "Shell Popup", "cmd+ctrl+[KeyT]", nil)
+-- 대화형 셸이라 .zshrc를 읽습니다.
+popup("popup_shell", "Shell Popup", "cmd+ctrl+[KeyT]", "zsh -i")
 
 -- 팝업을 축별로 절반 크기로 줄여 한쪽으로 붙입니다. 두 축을 모두 줄이면 1/4 크기가 됩니다.
 -- 같은 방향 키를 다시 누르면 그 축만 원래 크기로 돌아갑니다. 포커스된 floating layer만 바꿉니다.
