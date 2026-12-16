@@ -1,9 +1,9 @@
 {
-  "AstroNvim": { "branch": "main", "commit": "16fb9211aa56dc9deb50dd9025c34ae0736a1dd8" },
+  "AstroNvim": { "branch": "main", "commit": "9ab4c7cba33688ad0f59daa28e91f5620a22a266" },
   "LuaSnip": { "branch": "master", "commit": "642b0c595e11608b4c18219e93b88d7637af27bc" },
   "aerial.nvim": { "branch": "master", "commit": "fcc00b2bea7e831899087b7ba7cca073bcfe29cb" },
   "astrocommunity": { "branch": "main", "commit": "a7f6b7d6c8d12b783484e9988ec1718affccfdff" },
-  "astrocore": { "branch": "main", "commit": "c535a7b284fc17bde21d5f0ca41e60e2e317e6d1" },
+  "astrocore": { "branch": "main", "commit": "de22bee9ef36d0d9ff4009ac731f8486c17ca8e9" },
   "astrolsp": { "branch": "main", "commit": "3076ba9bbdde354bfcd085e55c0b41d4ac75b0a4" },
   "astrotheme": { "branch": "main", "commit": "f57fdd3eaeaac5572e60325f2b78ee75676a11fd" },
   "astroui": { "branch": "main", "commit": "f3a7dd6b01d8394a5c0a5f285ba22911ec227b8f" },
