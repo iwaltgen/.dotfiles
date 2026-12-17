@@ -11,24 +11,21 @@
   // and Zed installs anything missing on startup.
   // > ls ~/Library/Application\ Support/Zed/extensions/installed | jq -R . | jq -s 'map({(.): true}) | add' | pbcopy
   "auto_install_extensions": {
+    "caddyfile": true,
     "catppuccin": true,
     "catppuccin-icons": true,
-    "dockerfile": true,
     "docker-compose": true,
-    "java": true,
-    "kotlin": true,
-    "elixir": true,
-    "dart": true,
+    "dockerfile": true,
+    "env": true,
+    "git-firefly": true,
+    "github-theme": true,
     "html": true,
     "lua": true,
-    "sql": true,
-    "env": true,
-    "toml": true,
-    "proto": true,
+    "material-icon-theme": true,
     "mdx": true,
-    "git-firefly": true,
-    "caddyfile": true,
-    "terraform": true
+    "proto": true,
+    "sql": true,
+    "toml": true
   },
   "cli_default_open_behavior": "new_window",
   "project_panel": {
