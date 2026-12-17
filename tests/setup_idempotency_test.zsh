@@ -982,6 +982,7 @@ test_zshrc_cli_updates_tools() {
 brew cleanup --prune=all
 mise self-update --yes
 mise upgrade --minimum-release-age 0s --interactive
+mise prune --yes
 nvim --headless +Lazy! sync +qa
 nvim --headless +Lazy! sync +qa
 nvim --headless +lua require("nvim-treesitter").update():wait(300000) +qa
@@ -1011,6 +1012,7 @@ test_zshrc_cli_update_supports_hosts_without_homebrew() {
   local actual="$(<"$test_sandbox/calls.log")"
   local expected='mise self-update --yes
 mise upgrade --minimum-release-age 0s --interactive
+mise prune --yes
 nvim --headless +Lazy! sync +qa
 nvim --headless +Lazy! sync +qa
 nvim --headless +lua require("nvim-treesitter").update():wait(300000) +qa

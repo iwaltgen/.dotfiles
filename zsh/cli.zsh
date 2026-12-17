@@ -184,6 +184,8 @@ update-cli-tools() {
 
   command mise self-update --yes || return
   command mise upgrade --minimum-release-age 0s --interactive || return
+  # upgrade는 이전 버전을 남기므로 어떤 설정도 참조하지 않는 버전을 지운다
+  command mise prune --yes || return
 
   if (( $+commands[nvim] )); then
     # AstroNvim이 갱신되면 새 버전 고정 목록은 다음 실행에서 적용되므로 두 번 동기화한다
