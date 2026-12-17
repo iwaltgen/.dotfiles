@@ -118,6 +118,15 @@ remove_managed_legacy_link \
   "$HOME/.zshrc.os" \
   "$HOME/.dotfiles/.zshrc.darwin" \
   "$HOME/.dotfiles/.zshrc.linux" || exit 1
+# 더 이상 관리하지 않는 도구의 링크를 다른 머신에서도 지운다
+remove_managed_legacy_link "$HOME/.ideavimrc" "$HOME/.dotfiles/.ideavimrc" || exit 1
+remove_managed_legacy_link "$HOME/.local/bin/idea" "$HOME/.dotfiles/bin/idea.darwin.sh" || exit 1
+remove_managed_legacy_link \
+  "$HOME/.local/bin/link-superpowers-docs" \
+  "$HOME/.dotfiles/bin/ensure-superpowers-docs-link.darwin.sh" || exit 1
+remove_managed_legacy_link \
+  "$HOME/.dotfiles/docs/superpowers" \
+  "$HOME/syncthing/agents/superpowers/dotfiles" || exit 1
 link_dotfile "$HOME/.dotfiles/nvim" "$config_home/nvim" || exit 1
 link_dotfile "$HOME/.dotfiles/atuin/config.toml" "$config_home/atuin/config.toml" || exit 1
 link_dotfile "$HOME/.dotfiles/ghostty.conf" "$config_home/ghostty/config" || exit 1

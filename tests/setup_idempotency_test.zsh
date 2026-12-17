@@ -93,6 +93,11 @@ prepare_setup_sandbox() {
 
   ln -s "$dotfiles/.zshrc.cli" "$home/.zshrc.cli"
   ln -s "$dotfiles/.zshrc.darwin" "$home/.zshrc.os"
+  mkdir -p "$home/.local/bin" "$dotfiles/docs"
+  ln -s "$dotfiles/.ideavimrc" "$home/.ideavimrc"
+  ln -s "$dotfiles/bin/idea.darwin.sh" "$home/.local/bin/idea"
+  ln -s "$dotfiles/bin/ensure-superpowers-docs-link.darwin.sh" "$home/.local/bin/link-superpowers-docs"
+  ln -s "$home/syncthing/agents/superpowers/dotfiles" "$dotfiles/docs/superpowers"
 
   write_executable "$dotfiles/bin/prelude.darwin.sh" '#!/bin/zsh
 exit 0'
@@ -176,6 +181,11 @@ test_setup_runs_twice() {
     fail "$home/.zshrc.cli legacy link was not removed"
   [[ ! -e "$home/.zshrc.os" && ! -L "$home/.zshrc.os" ]] || \
     fail "$home/.zshrc.os legacy link was not removed"
+  local legacy_link
+  for legacy_link in "$home/.ideavimrc" "$home/.local/bin/idea" \
+    "$home/.local/bin/link-superpowers-docs" "$home/.dotfiles/docs/superpowers"; do
+    [[ ! -L "$legacy_link" ]] || fail "$legacy_link legacy link was not removed"
+  done
   [[ -d "$home/.ntfs" ]] || fail "$home/.ntfs was not created"
   assert_symlink "$home/.config/nvim" "$home/.dotfiles/nvim"
   assert_symlink "$home/.config/herdr/config.toml" "$home/.dotfiles/herdr/config.toml"
