@@ -10,9 +10,6 @@
 # Homebrew
 *.lock.json
 
-# Local agent documents
-docs/superpowers
-
 ### MacOS ###
 # General
 .DS_Store

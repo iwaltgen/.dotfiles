@@ -89,8 +89,7 @@ prepare_setup_sandbox() {
     "$dotfiles/zed/settings.json" \
     "$dotfiles/zed/keymap.json" \
     "$dotfiles/.gnupg/gpg.conf" \
-    "$dotfiles/.gnupg/gpg-agent.conf" \
-    "$dotfiles/bin/ensure-superpowers-docs-link.darwin.sh"
+    "$dotfiles/.gnupg/gpg-agent.conf"
 
   ln -s "$dotfiles/.zshrc.cli" "$home/.zshrc.cli"
   ln -s "$dotfiles/.zshrc.darwin" "$home/.zshrc.os"
@@ -201,10 +200,6 @@ test_setup_runs_twice() {
   assert_symlink "$home/.claude/skills/wiki-recall" "$home/.aifiles/.claude/skills/wiki-recall"
   [[ "$(<"$home/.codex/config.toml")" == '로컬 Codex 설정' ]] || fail '로컬 Codex 설정이 변경되었습니다'
   [[ "$(<"$home/.claude/settings.json")" == '로컬 Claude 설정' ]] || fail '로컬 Claude 설정이 변경되었습니다'
-  if [[ $OSTYPE == darwin* ]]; then
-    assert_symlink "$home/.local/bin/link-superpowers-docs" \
-      "$home/.dotfiles/bin/ensure-superpowers-docs-link.darwin.sh"
-  fi
   [[ ! -e "$home/.dotfiles/nvim/nvim" ]] || fail "nested nvim link was created"
 }
 
@@ -1051,161 +1046,6 @@ test_zshrc_cli_update_skips_neovim_when_missing() {
     fail 'CLI update ran Neovim sync without nvim installed'
 }
 
-prepare_superpowers_docs_link_sandbox() {
-  test_sandbox="$(mktemp -d)"
-
-  local home="$test_sandbox/home"
-  local dotfiles="$home/.dotfiles"
-  local fake_bin="$test_sandbox/bin"
-
-  mkdir -p "$dotfiles/bin" "$dotfiles/docs" "$fake_bin"
-  cp "$repo_root/bin/ensure-superpowers-docs-link.darwin.sh" \
-    "$dotfiles/bin/ensure-superpowers-docs-link.darwin.sh"
-
-  write_executable "$fake_bin/uname" '#!/bin/zsh
-print -r -- "${TEST_UNAME:-Darwin}"'
-}
-
-run_superpowers_docs_link() {
-  local home="$test_sandbox/home"
-
-  (
-    cd "$home/.dotfiles" || exit 1
-
-    HOME="$home" \
-      TEST_UNAME="${TEST_UNAME:-Darwin}" \
-      PATH="$test_sandbox/bin:/usr/bin:/bin" \
-      /bin/zsh "$home/.dotfiles/bin/ensure-superpowers-docs-link.darwin.sh" "$@"
-  )
-}
-
-test_superpowers_docs_link_is_idempotent_on_macos() {
-  prepare_superpowers_docs_link_sandbox
-
-  local home="$test_sandbox/home"
-  local target="$home/syncthing/agents/superpowers/dotfiles"
-  local link_path="$home/.dotfiles/docs/superpowers"
-
-  mkdir -p "$target"
-
-  run_superpowers_docs_link
-  run_superpowers_docs_link
-
-  assert_symlink "$link_path" "$target"
-}
-
-test_superpowers_docs_link_is_noop_on_linux() {
-  prepare_superpowers_docs_link_sandbox
-
-  local home="$test_sandbox/home"
-  local target="$home/syncthing/agents/superpowers/dotfiles"
-  local link_path="$home/.dotfiles/docs/superpowers"
-
-  mkdir -p "$target"
-  TEST_UNAME=Linux run_superpowers_docs_link
-
-  [[ ! -e "$link_path" && ! -L "$link_path" ]] || \
-    fail 'Linux created the macOS-only superpowers docs link'
-}
-
-test_superpowers_docs_link_waits_for_syncthing_root() {
-  prepare_superpowers_docs_link_sandbox
-
-  local home="$test_sandbox/home"
-  local link_path="$home/.dotfiles/docs/superpowers"
-
-  run_superpowers_docs_link
-
-  [[ ! -e "$link_path" && ! -L "$link_path" ]] || \
-    fail 'link was created before the Syncthing root existed'
-}
-
-test_superpowers_docs_link_creates_missing_project_target() {
-  prepare_superpowers_docs_link_sandbox
-
-  local home="$test_sandbox/home"
-  local target="$home/syncthing/agents/superpowers/dotfiles"
-  local link_path="$home/.dotfiles/docs/superpowers"
-
-  mkdir -p "$home/syncthing/agents/superpowers"
-
-  run_superpowers_docs_link
-
-  [[ -d "$target" ]] || fail "missing project target was not created: $target"
-  assert_symlink "$link_path" "$target"
-}
-
-test_superpowers_docs_link_accepts_project_arguments() {
-  prepare_superpowers_docs_link_sandbox
-
-  local home="$test_sandbox/home"
-  local project="$test_sandbox/other-project"
-  local target="$home/syncthing/agents/superpowers/custom"
-  local link_path="$project/docs/superpowers"
-
-  mkdir -p "$home/syncthing/agents/superpowers" "$project"
-
-  run_superpowers_docs_link custom "$project"
-
-  assert_symlink "$link_path" "$target"
-}
-
-test_superpowers_docs_link_strips_leading_dot_from_project_name() {
-  prepare_superpowers_docs_link_sandbox
-
-  local home="$test_sandbox/home"
-  local project="$test_sandbox/.hidden-project"
-  local target="$home/syncthing/agents/superpowers/hidden-project"
-  local link_path="$project/docs/superpowers"
-
-  mkdir -p "$home/syncthing/agents/superpowers" "$project"
-
-  run_superpowers_docs_link "" "$project"
-
-  assert_symlink "$link_path" "$target"
-}
-
-test_superpowers_docs_link_rejects_missing_project_path() {
-  prepare_superpowers_docs_link_sandbox
-
-  local home="$test_sandbox/home"
-
-  mkdir -p "$home/syncthing/agents/superpowers"
-
-  if run_superpowers_docs_link custom "$test_sandbox/absent" 2>/dev/null; then
-    fail 'missing project path did not fail'
-  fi
-}
-
-test_superpowers_docs_link_preserves_conflicting_path() {
-  prepare_superpowers_docs_link_sandbox
-
-  local home="$test_sandbox/home"
-  local target="$home/syncthing/agents/superpowers/dotfiles"
-  local link_path="$home/.dotfiles/docs/superpowers"
-
-  mkdir -p "$target" "$link_path"
-  print -r -- 'keep me' > "$link_path/existing.md"
-
-  if run_superpowers_docs_link 2>/dev/null; then
-    fail 'conflicting docs path did not fail'
-  fi
-
-  [[ -f "$link_path/existing.md" && ! -L "$link_path" ]] || \
-    fail 'conflicting docs path was modified'
-}
-
-test_mise_project_config_declares_macos_docs_link_hook() {
-  local config="$repo_root/mise.toml"
-
-  [[ -f "$config" ]] || fail 'project mise config does not exist'
-  grep -Fq '[hooks]' "$config" || fail 'project mise config does not declare hooks'
-  grep -Fq 'if [ "$(uname -s)" = "Darwin" ]; then' "$config" || \
-    fail 'mise enter hook is not restricted to macOS'
-  grep -Fq '"$MISE_PROJECT_ROOT/bin/ensure-superpowers-docs-link.darwin.sh" "" "$MISE_PROJECT_ROOT"' "$config" || \
-    fail 'mise enter hook does not pass the project root to the docs link script'
-}
-
 run_test() {
   local name="$1"
 
@@ -1330,31 +1170,6 @@ run_test() {
     ghostty)
       test_ghostty_maps_physical_herdr_keys
       ;;
-    docs-link)
-      test_superpowers_docs_link_is_idempotent_on_macos
-      cleanup
-      test_sandbox=""
-      test_superpowers_docs_link_is_noop_on_linux
-      cleanup
-      test_sandbox=""
-      test_superpowers_docs_link_waits_for_syncthing_root
-      cleanup
-      test_sandbox=""
-      test_superpowers_docs_link_creates_missing_project_target
-      cleanup
-      test_sandbox=""
-      test_superpowers_docs_link_accepts_project_arguments
-      cleanup
-      test_sandbox=""
-      test_superpowers_docs_link_strips_leading_dot_from_project_name
-      cleanup
-      test_sandbox=""
-      test_superpowers_docs_link_rejects_missing_project_path
-      cleanup
-      test_sandbox=""
-      test_superpowers_docs_link_preserves_conflicting_path
-      test_mise_project_config_declares_macos_docs_link_hook
-      ;;
     *)
       fail "unknown test: $name"
       ;;
@@ -1364,13 +1179,13 @@ run_test() {
 
 case "${1:-all}" in
   all)
-    for test_name in setup darwin linux herdr cli ghostty docs-link; do
+    for test_name in setup darwin linux herdr cli ghostty; do
       run_test "$test_name"
       cleanup
       test_sandbox=""
     done
     ;;
-  setup | darwin | linux | herdr | cli | ghostty | docs-link)
+  setup | darwin | linux | herdr | cli | ghostty)
     run_test "$1"
     ;;
   *)

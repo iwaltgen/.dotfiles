@@ -157,11 +157,6 @@ if [[ -d "$HOME/.aifiles/.agents/skills/wiki-recall" ]]; then
   link_dotfile "$HOME/.aifiles/.claude/skills/wiki-recall" "$HOME/.claude/skills/wiki-recall" || exit 1
 fi
 
-if [[ $OSTYPE == darwin* ]]; then
-  link_dotfile "$HOME/.dotfiles/bin/ensure-superpowers-docs-link.darwin.sh" \
-    "$HOME/.local/bin/link-superpowers-docs" || exit 1
-fi
-
 link_dotfile "$HOME/.dotfiles/.tmux.conf" "$HOME/.tmux.conf" || exit 1
 link_dotfile "$HOME/.dotfiles/.tmux.theme.conf" "$HOME/.tmux.theme.conf" || exit 1
 link_dotfile "$HOME/.dotfiles/.tmux.user.conf" "$HOME/.tmux.user.conf" || exit 1
