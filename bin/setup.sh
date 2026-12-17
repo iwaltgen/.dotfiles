@@ -118,7 +118,6 @@ remove_managed_legacy_link \
   "$HOME/.zshrc.os" \
   "$HOME/.dotfiles/.zshrc.darwin" \
   "$HOME/.dotfiles/.zshrc.linux" || exit 1
-link_dotfile "$HOME/.dotfiles/.ideavimrc" "$HOME/.ideavimrc" || exit 1
 link_dotfile "$HOME/.dotfiles/nvim" "$config_home/nvim" || exit 1
 link_dotfile "$HOME/.dotfiles/atuin/config.toml" "$config_home/atuin/config.toml" || exit 1
 link_dotfile "$HOME/.dotfiles/ghostty.conf" "$config_home/ghostty/config" || exit 1
@@ -159,7 +158,6 @@ if [[ -d "$HOME/.aifiles/.agents/skills/wiki-recall" ]]; then
 fi
 
 if [[ $OSTYPE == darwin* ]]; then
-  link_dotfile "$HOME/.dotfiles/bin/idea.darwin.sh" "$HOME/.local/bin/idea" || exit 1
   link_dotfile "$HOME/.dotfiles/bin/ensure-superpowers-docs-link.darwin.sh" \
     "$HOME/.local/bin/link-superpowers-docs" || exit 1
 fi

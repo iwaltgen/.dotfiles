@@ -74,7 +74,6 @@ prepare_setup_sandbox() {
     "$dotfiles/zsh/cli.zsh" \
     "$dotfiles/zsh/darwin.zsh" \
     "$dotfiles/zsh/linux.zsh" \
-    "$dotfiles/.ideavimrc" \
     "$dotfiles/.starship.toml" \
     "$dotfiles/.tmux.conf" \
     "$dotfiles/.tmux.theme.conf" \
@@ -91,7 +90,6 @@ prepare_setup_sandbox() {
     "$dotfiles/zed/keymap.json" \
     "$dotfiles/.gnupg/gpg.conf" \
     "$dotfiles/.gnupg/gpg-agent.conf" \
-    "$dotfiles/bin/idea.darwin.sh" \
     "$dotfiles/bin/ensure-superpowers-docs-link.darwin.sh"
 
   ln -s "$dotfiles/.zshrc.cli" "$home/.zshrc.cli"
@@ -204,7 +202,6 @@ test_setup_runs_twice() {
   [[ "$(<"$home/.codex/config.toml")" == '로컬 Codex 설정' ]] || fail '로컬 Codex 설정이 변경되었습니다'
   [[ "$(<"$home/.claude/settings.json")" == '로컬 Claude 설정' ]] || fail '로컬 Claude 설정이 변경되었습니다'
   if [[ $OSTYPE == darwin* ]]; then
-    assert_symlink "$home/.local/bin/idea" "$home/.dotfiles/bin/idea.darwin.sh"
     assert_symlink "$home/.local/bin/link-superpowers-docs" \
       "$home/.dotfiles/bin/ensure-superpowers-docs-link.darwin.sh"
   fi
