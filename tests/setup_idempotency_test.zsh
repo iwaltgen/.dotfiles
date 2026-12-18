@@ -845,6 +845,14 @@ test_zshrc_cli_bat_themes_are_exported() {
     fail "bat themes: expected 'Catppuccin Latte|Catppuccin Mocha', got '$actual'"
 }
 
+test_zshrc_cli_exports_claude_autoupdater_opt_out() {
+  prepare_zshrc_cli_sandbox
+
+  local actual="$(run_zshrc_cli '/usr/bin/printenv DISABLE_AUTOUPDATER' 'unset DISABLE_AUTOUPDATER')"
+  [[ "$actual" == 1 ]] || \
+    fail "DISABLE_AUTOUPDATER: expected '1', got '$actual'"
+}
+
 test_zshrc_cli_less_uses_bat_pager_at_end_of_input() {
   prepare_zshrc_cli_sandbox
 
@@ -1137,6 +1145,9 @@ run_test() {
       cleanup
       test_sandbox=""
       test_zshrc_cli_btm_preserves_explicit_theme
+      cleanup
+      test_sandbox=""
+      test_zshrc_cli_exports_claude_autoupdater_opt_out
       cleanup
       test_sandbox=""
       test_zshrc_cli_bat_themes_are_exported

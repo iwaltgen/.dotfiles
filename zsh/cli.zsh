@@ -69,6 +69,9 @@ fi
 
 # 에이전트 CLI 는 기본적으로 호스트 전체 접근으로 실행한다. --safe 를 주면 자체 보호 장치를 켠 채 실행한다.
 if (( $+commands[claude] )); then
+  # 셸 함수를 거치지 않는 실행에서도 mise 밖에 설치본이 생기지 않게 한다
+  export DISABLE_AUTOUPDATER=1
+
   claude() {
     local -a args=()
     local arg
