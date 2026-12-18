@@ -1,6 +1,12 @@
 # 머신 경로·인증·설치 상태와 무관한 개인 선호만 공유합니다.
 model = "gpt-6.1-terra"
 model_reasoning_effort = "low"
+# 업데이트는 mise로 관리합니다.
+check_for_update_on_startup = false
+
+[features]
+# mise 밖에 별도 설치본을 받는 백그라운드 데몬을 막습니다.
+daemon_auto_start = false
 
 [tui]
 theme = "catppuccin-latte"

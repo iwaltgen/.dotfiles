@@ -159,6 +159,12 @@ link_dotfile "$HOME/.dotfiles/GLOBAL_AGENTS.md" "$HOME/.codex/AGENTS.md" || exit
 link_dotfile "$HOME/.dotfiles/claude/shared.settings.json" "$HOME/.claude/shared.settings.json" || exit 1
 link_dotfile "$HOME/.dotfiles/codex/shared.config.toml" "$HOME/.codex/shared.config.toml" || exit 1
 
+# 공유 프로필은 셸 함수로 실행할 때만 적용되므로 머신별 config.toml 에도 기록한다.
+# 문서에 없는 플래그라 이름이 바뀔 수 있어, 실패해도 설치는 계속한다.
+MISE_CEILING_PATHS="$HOME" \
+  "$HOME/.local/bin/mise" -C "$HOME" exec -- codex features disable daemon_auto_start || \
+  print -u2 -- "Codex 데몬 자동 시작을 끄지 못했습니다"
+
 # 개인 Wiki(~/.aifiles)가 동기화된 머신에서만 전역 조회 스킬을 연결한다
 if [[ -d "$HOME/.aifiles/.agents/skills/wiki-recall" ]]; then
   mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills" || exit 1

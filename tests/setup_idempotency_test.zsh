@@ -120,6 +120,11 @@ fi
 if [[ "$1 $2" == "install --yes" ]]; then
   [[ "${MISE_FAKE_FAIL_INSTALL:-0}" != 1 ]]
   exit
+fi
+
+if [[ "$1" == exec ]]; then
+  [[ "${MISE_FAKE_FAIL_EXEC:-0}" != 1 ]]
+  exit
 fi'
 
   write_executable "$fake_bin/date" '#!/bin/zsh
@@ -142,6 +147,7 @@ run_setup() {
     CALLS_LOG="$test_sandbox/calls.log" \
     MISE_FAKE_ELIXIR_LATEST="${MISE_FAKE_ELIXIR_LATEST:-1.20.2-otp-29}" \
     MISE_FAKE_FAIL_INSTALL="${MISE_FAKE_FAIL_INSTALL:-0}" \
+    MISE_FAKE_FAIL_EXEC="${MISE_FAKE_FAIL_EXEC:-0}" \
     PATH="$test_sandbox/bin:/usr/bin:/bin" \
     /bin/zsh "$home/.dotfiles/bin/setup.sh"
 }
@@ -172,6 +178,7 @@ test_setup_runs_twice() {
   (( elixir_check_line < install_line )) || fail 'mise install ran before the Elixir compatibility check'
   assert_call_count '^mise latest elixir@1\.20$' 2
   assert_call_count '^mise -C .*/home install --yes$' 2
+  assert_call_count '^mise -C .*/home exec -- codex features disable daemon_auto_start$' 2
   assert_call_count '^mise use ' 0
   assert_call_count '^mise settings set ' 0
   grep -Fxq "mise install-context cd=$home ceiling=$home" "$test_sandbox/calls.log" || \
@@ -263,6 +270,16 @@ test_setup_stops_after_mise_install_failure() {
   fi
   assert_call_count '^mise latest elixir@1\.20$' 1
   assert_call_count '^mise -C .*/home install --yes$' 1
+}
+
+test_setup_continues_when_codex_daemon_flag_fails() {
+  prepare_setup_sandbox
+
+  local output
+  output="$(MISE_FAKE_FAIL_EXEC=1 run_setup 2>&1)" || \
+    fail 'Codex 데몬 설정 실패로 setup이 중단되었습니다'
+  [[ "$output" == *'Codex 데몬 자동 시작을 끄지 못했습니다'* ]] || \
+    fail 'Codex 데몬 설정 실패를 알리지 않았습니다'
 }
 
 test_setup_rejects_incompatible_elixir_build() {
@@ -1074,6 +1091,9 @@ run_test() {
       cleanup
       test_sandbox=""
       test_setup_stops_after_mise_install_failure
+      cleanup
+      test_sandbox=""
+      test_setup_continues_when_codex_daemon_flag_fails
       cleanup
       test_sandbox=""
       test_setup_rejects_incompatible_elixir_build
