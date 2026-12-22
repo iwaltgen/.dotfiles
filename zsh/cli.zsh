@@ -20,10 +20,8 @@ if (( $+commands[delta] )); then
 fi
 
 # ANSI 색상은 Ghostty의 Mocha/Latte 팔레트를 따릅니다.
-export FX_THEME=1
 export JQ_COLORS='0;90:0;33:0;33:0;36:0;32:1;39:1;39:1;34'
 (( $+commands[duf] )) && alias duf='duf -theme ansi'
-(( $+commands[dust] )) && alias du=dust
 (( $+commands[gping] )) && alias ping=gping
 (( $+commands[lazygit] )) && alias lg=lazygit
 (( $+commands[lazydocker] )) && alias ld=lazydocker

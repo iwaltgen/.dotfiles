@@ -45,7 +45,7 @@ Homebrew는 macOS 부트스트랩, 서비스, 시스템 통합, 네이티브 라
 - Neovim은 0.12 이상에 내장된 `catppuccin` 색상 테마를 사용합니다. `background=dark`는 Mocha, `background=light`는 Latte이며 터미널 배경 감지를 따릅니다.
 - 사용자 지정 bottom 테마·설정, delta의 `--features`, Claude의 `--settings`, Codex의 `--profile`은 공통 설정보다 우선합니다. 별도 `CLAUDE_CONFIG_DIR`에 커스텀 테마 파일이 없으면 `dark-ansi/light-ansi`로 터미널 팔레트를 사용합니다.
 - bottom 기본 설정에 색상 설정이 없으면 기존 설정과 Catppuccin을 임시 파일로 합칩니다. 사용자 색상 설정이 있거나 Python 3.11 이상으로 설정을 읽을 수 없으면 기존 설정을 우선합니다.
-- htop·dive·dust·gping·ripgrep·fastfetch·xh처럼 별도 Catppuccin 테마가 없는 도구는 기본 ANSI 색상을 사용합니다. fx 40은 `FX_THEME=1`, jq는 `JQ_COLORS`로 맞추며, 도구 내부에 고정된 256색까지 완전히 일치시키지는 않습니다.
+- htop·dive·gping·ripgrep·fastfetch·xh처럼 별도 Catppuccin 테마가 없는 도구는 기본 ANSI 색상을 사용합니다. jq는 `JQ_COLORS`로 맞추며, 도구 내부에 고정된 256색까지 완전히 일치시키지는 않습니다.
 
 setup은 `themes/`의 앱 설정과 Claude 테마를 연결하며 기존 일반 파일은 날짜가 붙은 백업으로 보존합니다. 가져온 bottom·delta 테마는 [Catppuccin](https://github.com/catppuccin)의 MIT 라이선스이며 [`themes/LICENSE`](themes/LICENSE)에 원문을 보관합니다. 다른 테마 파일은 같은 팔레트를 각 앱 형식에 맞춘 설정입니다.
 
