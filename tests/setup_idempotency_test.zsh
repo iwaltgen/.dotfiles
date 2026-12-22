@@ -324,8 +324,8 @@ test_brewfile_contains_only_approved_formulae() {
   local expected_formulae
   actual_formulae="$(sed -n 's/^brew "\([^"]*\)".*/\1/p' "$brewfile" | LC_ALL=C sort)"
   expected_formulae="$(print -l \
-    cocoapods coreutils docker-credential-helper ffmpeg git gnupg ideviceinstaller ios-deploy mas mingw-w64 mole \
-    pinentry-mac sqlite ssh-copy-id syncthing wget | LC_ALL=C sort)"
+    cocoapods coreutils docker-credential-helper git gnupg ideviceinstaller ios-deploy mas mingw-w64 mole \
+    pinentry-mac ssh-copy-id syncthing wget | LC_ALL=C sort)"
 
   [[ "$actual_formulae" == "$expected_formulae" ]] || \
     fail "Brewfile formulae differ from the approved set:\n$actual_formulae"

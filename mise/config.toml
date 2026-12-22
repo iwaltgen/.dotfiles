@@ -34,6 +34,7 @@ starship = "latest"
 fastfetch = "latest"
 xh = "latest"
 tmux = "latest"
+"conda:ffmpeg" = { version = "latest", os = ["macos"] }
 
 # Development and deployment CLI tools
 act = "latest"
