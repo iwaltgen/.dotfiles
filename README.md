@@ -31,7 +31,7 @@ cd "$HOME/.dotfiles"
 
 대부분의 독립형 명령줄 도구는 mise로 설치합니다. 추적되는 전역 도구 선언은 [`mise/config.toml`](mise/config.toml)에 있으며, setup이 이를 `~/.config/mise/config.toml`에 연결한 뒤 `$HOME`을 기준으로 `mise install --yes`를 한 번 실행합니다. 장비별·실험적 도구는 저장소에서 추적하지 않는 `~/mise.local.toml`에 선언할 수 있습니다. setup은 호출한 프로젝트의 mise 설정이 섞이지 않도록 설정 탐색 범위를 `$HOME`으로 제한합니다. 도구 버전은 `latest`, `lts` 또는 메이저 버전 범위로 선언해 실행 시점의 최신 호환 버전을 사용하며 `mise.lock`은 만들지 않습니다.
 
-Homebrew는 macOS 부트스트랩, 서비스, 시스템 통합, 네이티브 라이브러리와 그래픽 애플리케이션을 담당합니다. setup은 Brewfile에서 빠진 기존 formula를 자동으로 제거하지 않습니다. mise 이전이 확인된 뒤 기존 Homebrew 설치를 정리하는 방법은 [`brew/README.md`](brew/README.md)를 참고하세요.
+Homebrew는 macOS 부트스트랩, 서비스, 시스템 통합, 크로스 컴파일 도구체인과 그래픽 애플리케이션을 담당합니다. setup은 Brewfile에서 빠진 기존 formula를 자동으로 제거하지 않습니다. mise 이전이 확인된 뒤 기존 Homebrew 설치를 정리하는 방법은 [`brew/README.md`](brew/README.md)를 참고하세요.
 
 ### Codex·Claude 공통 설정
 

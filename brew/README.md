@@ -4,7 +4,7 @@ CLI 도구는 mise([`mise/config.toml`](../mise/config.toml))가 우선입니다
 
 - mise 설치 전에 필요한 부트스트랩 도구: `git`, 폰트를 내려받는 `wget`
 - 서비스와 시스템 통합: `syncthing`(launchd 서비스), `gnupg`·`pinentry-mac`
-- 네이티브 라이브러리: `efl`, `wxwidgets`, `mingw-w64`
+- 크로스 컴파일 도구체인: `mingw-w64`
 - mise 레지스트리에 동등한 백엔드가 없는 CLI
 - 그래픽 애플리케이션(`cask`)과 App Store 앱(`mas`)
 
