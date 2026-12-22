@@ -23,15 +23,18 @@ cask "font-d2coding-nerd-font"
 cask "font-hack-nerd-font"
 cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
+cask "karabiner-elements"
 cask "keybase"
 cask "kiri"
 cask "maccy"
 cask "macfuse"
 cask "raycast"
 cask "rectangle"
+cask "rex-app"
 cask "stats"
 cask "visualvm"
 cask "xquartz"
+cask "zed"
 mas "Tailscale", id: 1475387142
 mas "The Unarchiver", id: 425424353
 mas "Xcode", id: 497799835
