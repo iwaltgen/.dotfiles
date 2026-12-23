@@ -1033,6 +1033,31 @@ test_zshrc_cli_update_stops_after_brew_failure() {
     fail "CLI update continued after brew failure: $actual"
 }
 
+test_zshrc_cli_update_restarts_docker_stopped_by_brew() {
+  prepare_zshrc_cli_sandbox
+  # brew upgrade 전까지만 응답하는 docker: cask 교체로 엔진이 꺼진 상황
+  write_executable "$test_sandbox/bin/docker" '#!/bin/zsh
+! grep -q "^brew upgrade" "$CALLS_LOG"'
+  write_executable "$test_sandbox/bin/open" '#!/bin/zsh
+print -r -- "open $*" >> "$CALLS_LOG"'
+
+  run_zshrc_cli 'update-cli-tools'
+
+  assert_call_count '^open -ga Kiri$' 1
+}
+
+test_zshrc_cli_update_keeps_stopped_docker_stopped() {
+  prepare_zshrc_cli_sandbox
+  write_executable "$test_sandbox/bin/docker" '#!/bin/zsh
+exit 1'
+  write_executable "$test_sandbox/bin/open" '#!/bin/zsh
+print -r -- "open $*" >> "$CALLS_LOG"'
+
+  run_zshrc_cli 'update-cli-tools'
+
+  assert_call_count '^open ' 0
+}
+
 test_zshrc_cli_update_supports_hosts_without_homebrew() {
   prepare_zshrc_cli_sandbox
   rm "$test_sandbox/bin/brew"
@@ -1193,6 +1218,12 @@ run_test() {
       cleanup
       test_sandbox=""
       test_zshrc_cli_update_stops_after_brew_failure
+      cleanup
+      test_sandbox=""
+      test_zshrc_cli_update_restarts_docker_stopped_by_brew
+      cleanup
+      test_sandbox=""
+      test_zshrc_cli_update_keeps_stopped_docker_stopped
       cleanup
       test_sandbox=""
       test_zshrc_cli_update_supports_hosts_without_homebrew

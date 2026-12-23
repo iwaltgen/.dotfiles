@@ -174,7 +174,14 @@ fi
 
 update-cli-tools() {
   if (( $+commands[brew] )); then
-    command brew upgrade -y || return
+    # brew는 cask 교체 시 Kiri를 종료시키고 다시 띄우지 않으므로, 켜져 있었으면 upgrade 성패와 무관하게 되살린다
+    local docker_was_up=0 brew_status=0
+    command docker info >/dev/null 2>&1 && docker_was_up=1
+    command brew upgrade -y || brew_status=$?
+    if (( docker_was_up )) && ! command docker info >/dev/null 2>&1; then
+      command open -ga Kiri || return
+    fi
+    (( brew_status == 0 )) || return $brew_status
     command brew cleanup --prune=all || return
   fi
 
