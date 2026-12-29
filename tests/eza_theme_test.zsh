@@ -7,6 +7,7 @@ mkdir -p "$test_dir/bin" "$test_dir/home"
 cat > "$test_dir/bin/eza" <<'EOF'
 #!/bin/zsh
 print -r -- "${EZA_CONFIG_DIR:t}|${LS_COLORS-unset}|${EZA_COLORS-unset}|$*"
+[[ -z ${TEST_STDIN:-} ]] || cat
 EOF
 cat > "$test_dir/bin/tmux" <<'EOF'
 #!/bin/zsh
@@ -23,4 +24,16 @@ for theme in light dark; do
     exit 1
   }
 done
+# 비터미널 stdin에서는 현재 디렉터리를 넘기고, --stdin을 지정하면 입력을 그대로 둡니다.
+export TEST_STDIN=1
+actual=$(zsh "$repo_root/bin/eza-themed.sh" --git </dev/null)
+[[ "$actual" == *$'|--git\n.' ]] || {
+  print -u2 -- "비터미널 stdin 처리 실패: $actual"
+  exit 1
+}
+actual=$(print -- README.md | zsh "$repo_root/bin/eza-themed.sh" --stdin)
+[[ "$actual" == *$'|--stdin\nREADME.md' ]] || {
+  print -u2 -- "--stdin 전달 실패: $actual"
+  exit 1
+}
 print -- 'PASS eza theme'
